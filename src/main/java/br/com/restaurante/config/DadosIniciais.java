@@ -5,6 +5,7 @@ import br.com.restaurante.repository.*;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+import org.springframework.core.annotation.Order;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -17,6 +18,7 @@ import java.util.Map;
 
 /** Popula o banco com dados de exemplo quando ele está vazio, para a demonstração. */
 @Component
+@Order(1)
 public class DadosIniciais implements CommandLineRunner {
 
     private final FuncionarioRepository funcionarioRepository;
@@ -61,12 +63,35 @@ public class DadosIniciais implements CommandLineRunner {
         cliente("66666666666", "Pedro Lima", "16988880003", "Prefere massa al dente", "Lactose", 5);
 
         Map<String, Ingrediente> ing = new HashMap<>();
-        for (String nome : Arrays.asList("Spaghetti", "Fettuccine", "Massa de lasanha", "Molho branco",
-                "Ragù de carne", "Guanciale", "Ovo", "Parmesão", "Pecorino", "Muçarela", "Ricota", "Burrata",
-                "Manjericão", "Alho", "Azeite", "Tomate cereja", "Pão italiano", "Carne bovina", "Rúcula",
-                "Mascarpone", "Café", "Cacau", "Creme de leite", "Frutas vermelhas", "Limão siciliano", "Açúcar")) {
-            ing.put(nome, ingredienteRepository.save(new Ingrediente(nome)));
-        }
+        // Classificações explícitas somente quando a composição é conhecida.
+        // null significa desconhecido e nunca é tratado como ausência de alergênico.
+        ing.put("Spaghetti", ingrediente("Spaghetti", null, null, true, null, null, null, null, null, null, null, null, null));
+        ing.put("Fettuccine", ingrediente("Fettuccine", null, null, true, null, null, null, null, null, null, null, null, null));
+        ing.put("Massa de lasanha", ingrediente("Massa de lasanha", null, null, true, null, null, null, null, null, null, null, null, null));
+        ing.put("Molho branco", ingrediente("Molho branco", false, null, null, true, true, null, null, null, null, null, null, null));
+        ing.put("Ragù de carne", ingrediente("Ragù de carne", false, false, null, null, null, null, null, null, null, null, null, null));
+        ing.put("Guanciale", ingrediente("Guanciale", false, false, false, false, false, false, false, false, false, false, false, false));
+        ing.put("Ovo", ingrediente("Ovo", false, true, false, false, false, true, false, false, false, false, false, false));
+        ing.put("Parmesão", ingrediente("Parmesão", false, null, false, null, true, false, false, false, false, false, false, false));
+        ing.put("Pecorino", ingrediente("Pecorino", false, null, false, null, true, false, false, false, false, false, false, false));
+        ing.put("Muçarela", ingrediente("Muçarela", false, null, false, true, true, false, false, false, false, false, false, false));
+        ing.put("Ricota", ingrediente("Ricota", false, null, false, true, true, false, false, false, false, false, false, false));
+        ing.put("Burrata", ingrediente("Burrata", false, null, false, true, true, false, false, false, false, false, false, false));
+        ing.put("Manjericão", ingredienteVegetal("Manjericão"));
+        ing.put("Alho", ingredienteVegetal("Alho"));
+        ing.put("Azeite", ingredienteVegetal("Azeite"));
+        ing.put("Tomate cereja", ingredienteVegetal("Tomate cereja"));
+        ing.put("Pão italiano", ingrediente("Pão italiano", null, null, true, null, null, null, null, null, null, null, null, null));
+        ing.put("Carne bovina", ingrediente("Carne bovina", false, false, false, false, false, false, false, false, false, false, false, false));
+        ing.put("Rúcula", ingredienteVegetal("Rúcula"));
+        ing.put("Mascarpone", ingrediente("Mascarpone", false, null, false, true, true, false, false, false, false, false, false, false));
+        ing.put("Café", ingredienteVegetal("Café"));
+        ing.put("Cacau", ingredienteVegetal("Cacau"));
+        ing.put("Creme de leite", ingrediente("Creme de leite", false, null, false, true, true, false, false, false, false, false, false, false));
+        ing.put("Frutas vermelhas", ingredienteVegetal("Frutas vermelhas"));
+        ing.put("Limão siciliano", ingredienteVegetal("Limão siciliano"));
+        ing.put("Açúcar", ingrediente("Açúcar", null, true, false, false, false, false, false, false, false, false, false, false));
+        ing.put("Água", ingredienteVegetal("Água"));
 
         // Entrega parcial: 3 exemplos por categoria (Entradas, Pratos principais, Sobremesas e Bebidas)
 
@@ -97,7 +122,7 @@ public class DadosIniciais implements CommandLineRunner {
         // Bebidas
         Prato limonada = prato("Limonada siciliana", "Limonada de limão siciliano, 400 ml", Categorias.BEBIDAS, "14.00",
                 ing.get("Limão siciliano"), ing.get("Açúcar"));
-        prato("Água mineral", "Com ou sem gás, 500 ml", Categorias.BEBIDAS, "7.00");
+        prato("Água mineral", "Com ou sem gás, 500 ml", Categorias.BEBIDAS, "7.00", ing.get("Água"));
         Prato vinho = prato("Vinho tinto (taça)", "Chianti, taça de 150 ml", Categorias.BEBIDAS, "32.00");
 
         Promocao semana = new Promocao();
@@ -177,6 +202,30 @@ public class DadosIniciais implements CommandLineRunner {
         return funcionarioRepository.save(f);
     }
 
+    private Ingrediente ingredienteVegetal(String nome) {
+        return ingrediente(nome, true, true, false, false, false, false, false, false, false, false, false, false);
+    }
+
+    private Ingrediente ingrediente(String nome, Boolean vegano, Boolean vegetariano, Boolean gluten,
+                                    Boolean lactose, Boolean leite, Boolean ovos, Boolean soja,
+                                    Boolean amendoim, Boolean castanhas, Boolean peixes,
+                                    Boolean crustaceos, Boolean moluscos) {
+        Ingrediente ingrediente = new Ingrediente(nome);
+        ingrediente.setVegano(vegano);
+        ingrediente.setVegetariano(vegetariano);
+        ingrediente.setContemGluten(gluten);
+        ingrediente.setContemLactose(lactose);
+        ingrediente.setContemLeite(leite);
+        ingrediente.setContemOvos(ovos);
+        ingrediente.setContemSoja(soja);
+        ingrediente.setContemAmendoim(amendoim);
+        ingrediente.setContemCastanhas(castanhas);
+        ingrediente.setContemPeixes(peixes);
+        ingrediente.setContemCrustaceos(crustaceos);
+        ingrediente.setContemMoluscos(moluscos);
+        return ingredienteRepository.save(ingrediente);
+    }
+
     private Cliente cliente(String cpf, String nome, String telefone, String preferencias, String alergias, Integer mesa) {
         Cliente c = new Cliente();
         c.setCpf(cpf);
@@ -185,6 +234,7 @@ public class DadosIniciais implements CommandLineRunner {
         c.setPreferencias(preferencias);
         c.setAlergias(alergias);
         c.setMesaPreferida(mesa);
+        c.setSenha(passwordEncoder.encode("123456")); // Senha padrão criptografada para dados de exemplo
         return clienteRepository.save(c);
     }
 

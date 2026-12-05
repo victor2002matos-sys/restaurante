@@ -67,7 +67,9 @@ public class PromocaoAdminController {
 
     private String formulario(Promocao promocao, Model model) {
         model.addAttribute("promocao", promocao);
-        model.addAttribute("pratos", pratoRepository.findAllByOrderByCategoriaAscNomeAsc());
+        model.addAttribute("pratos", pratoRepository.findAllByOrderByCategoriaAscNomeAsc().stream()
+                .filter(p -> !p.isPrecoPendente() && p.getPreco() != null)
+                .toList());
         model.addAttribute("tipos", TipoDesconto.values());
         return "admin/promocoes/form";
     }

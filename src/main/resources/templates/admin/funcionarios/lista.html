@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Funcionários')}"></head>
+<html th:lang="${#locale.language + '-' + #locale.country}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{admin.funcionarios.titulo})}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: nav}"></nav>
 <main class="container">
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="h3 mb-0">Funcionários</h1>
-        <a th:href="@{/admin/funcionarios/novo}" class="btn btn-dark">Novo funcionário</a>
+        <h1 class="h3 mb-0 font-serif" style="color:var(--oh-green)" th:text="#{admin.funcionarios.titulo}">Funcionários</h1>
+        <a th:href="@{/admin/funcionarios/novo}" class="btn btn-dark" th:text="#{admin.funcionarios.novo}">Novo funcionário</a>
     </div>
     <div th:replace="~{fragments/layout :: alertas}"></div>
     <table class="table table-hover bg-white align-middle">
-        <thead><tr><th>Nome</th><th>CPF</th><th>Telefone</th><th>Função</th><th>Turno</th><th></th></tr></thead>
+        <thead><tr><th th:text="#{admin.funcionarios.nome}">Nome</th><th>CPF</th><th th:text="#{admin.funcionarios.telefone}">Telefone</th><th th:text="#{admin.funcionarios.funcao}">Função</th><th th:text="#{admin.funcionarios.turno}">Turno</th><th></th></tr></thead>
         <tbody>
         <tr th:each="f : ${funcionarios}">
             <td th:text="${f.nome}"></td>
@@ -19,9 +19,9 @@
             <td th:text="${f.funcao.descricao}"></td>
             <td th:text="${f.turno.descricao}"></td>
             <td class="text-end text-nowrap">
-                <a th:href="@{/admin/funcionarios/{cpf}/editar(cpf=${f.cpf})}" class="btn btn-sm btn-outline-secondary"> </a>
-                <form th:action="@{/admin/funcionarios/{cpf}/excluir(cpf=${f.cpf})}" method="post" class="d-inline" onsubmit="return confirm('Excluir este funcionário?')">
-                    <button class="btn btn-sm btn-outline-secondary"> </button>
+                <a th:href="@{/admin/funcionarios/{cpf}/editar(cpf=${f.cpf})}" class="btn btn-sm btn-outline-secondary" th:text="#{admin.funcionarios.editar_acao}">Editar</a>
+                <form th:action="@{/admin/funcionarios/{cpf}/excluir(cpf=${f.cpf})}" method="post" class="d-inline" th:attr="onsubmit=|return confirm('#{admin.funcionarios.confirmar_excluir}')|">
+                    <button class="btn btn-sm btn-outline-danger" th:text="#{admin.funcionarios.excluir_acao}">Excluir</button>
                 </form>
             </td>
         </tr>

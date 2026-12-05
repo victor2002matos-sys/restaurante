@@ -1,37 +1,100 @@
 <!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Cardápio')}"></head>
+<html th:lang="${#locale.language + '-' + #locale.country}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{cardapio.titulo})}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: nav}"></nav>
-<main class="container">
-    <h1 class="h3 mb-4">Cardápio</h1>
-    <div th:if="${#maps.isEmpty(categorias)}" class="text-muted">Nenhum prato disponível no momento.</div>
-    <section th:each="cat : ${categorias}" class="mb-5">
-        <h2 class="h5 text-uppercase text-muted border-bottom pb-2" th:text="${cat.key}">Categoria</h2>
-        <div class="row g-3">
-            <div class="col-md-6 col-lg-4" th:each="prato : ${cat.value}">
-                <div class="card card-prato h-100">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <h3 class="h6 fw-bold mb-1" th:text="${prato.nome}">Prato</h3>
-                            <div class="text-end text-nowrap ms-2">
-                                <th:block th:with="atual=${precos[prato.id]}">
-                                    <div th:if="${atual.compareTo(prato.preco) < 0}" class="preco-antigo"
-                                         th:text="${'R$ ' + #numbers.formatDecimal(prato.preco, 1, 'POINT', 2, 'COMMA')}"></div>
-                                    <div class="fw-bold" 
-                                         th:text="${'R$ ' + #numbers.formatDecimal(atual, 1, 'POINT', 2, 'COMMA')}"></div>
-                                    <span th:if="${atual.compareTo(prato.preco) < 0}" class="badge border text-dark">Promoção</span>
-                                </th:block>
-                            </div>
+<main class="menu-page">
+    <div class="container">
+        <header class="menu-heading">
+            <span class="section-kicker" th:text="#{cardapio.kicker}">Feito para escolher</span>
+            <h1 class="font-serif mb-2" th:text="#{cardapio.titulo}">Cardápio</h1>
+            <p class="text-muted mb-0" th:text="#{cardapio.intro}">Explore os pratos e refine a busca pelas suas preferências.</p>
+        </header>
+
+        <div class="row g-4 align-items-start">
+            <aside class="col-lg-3">
+                <div class="menu-sidebar p-3 p-xl-4">
+                    <form method="get" th:action="@{/cardapio}">
+                        <input type="hidden" name="filtrosManuais" value="true">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <h2 class="h5 font-serif mb-0" style="color:var(--oh-green)" th:text="#{cardapio.filtros.titulo}">Filtros</h2>
+                            <a th:href="@{/cardapio}" class="small text-decoration-none" th:text="#{cardapio.filtros.limpar}">Limpar</a>
                         </div>
-                        <p class="text-muted small mb-2" th:text="${prato.descricao}"></p>
-                        <div class="small" th:unless="${#sets.isEmpty(prato.ingredientes)}"> <span th:each="i, st : ${prato.ingredientes}" th:text="${i.nome} + (${st.last} ? '' : ', ')"></span>
-                        </div>
+
+                        <label for="buscaPrato" class="form-label menu-sidebar-section-title" th:text="#{cardapio.busca.titulo}">Pesquisar prato</label>
+                        <input id="buscaPrato" type="search" class="form-control form-control-sm mb-3" name="q" th:value="${filtroQ}" th:placeholder="#{cardapio.busca.placeholder}">
+
+                        <hr class="border-secondary-subtle">
+                        <div class="menu-sidebar-section-title mb-2" th:text="#{cardapio.filtros.dietas}">Dietas e preferências</div>
+                        <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="vegano" value="true" th:checked="${filtroVegano}" id="filtroVegano"><label class="form-check-label small" for="filtroVegano" th:text="#{cardapio.filtros.vegano}">Vegano</label></div>
+                        <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="vegetariano" value="true" th:checked="${filtroVegetariano}" id="filtroVegetariano"><label class="form-check-label small" for="filtroVegetariano" th:text="#{cardapio.filtros.vegetariano}">Vegetariano</label></div>
+                        <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="semGluten" value="true" th:checked="${filtroSemGluten}" id="filtroSemGluten"><label class="form-check-label small" for="filtroSemGluten" th:text="#{cardapio.filtros.sem_gluten}">Sem glúten</label></div>
+                        <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="semLactose" value="true" th:checked="${filtroSemLactose}" id="filtroSemLactose"><label class="form-check-label small" for="filtroSemLactose" th:text="#{cardapio.filtros.sem_lactose}">Receita sem lactose</label></div>
+                        <p class="small text-muted mb-3" th:text="#{cardapio.filtros.ajuda_gluten_lactose}">Os filtros conferem a composição cadastrada; o risco de contaminação cruzada é informado separadamente.</p>
+                        <button type="submit" class="btn btn-success w-100" th:text="#{cardapio.filtros.aplicar}">Aplicar filtros</button>
+                        <p class="small text-muted mt-3 mb-0" th:if="${preferenciasAutomaticasAtivas}" th:text="#{cardapio.preferencias.ativas}">Suas preferências salvas foram aplicadas nesta visita. Ao aplicar filtros manualmente, você pode desmarcá-las temporariamente.</p>
+                    </form>
+                </div>
+            </aside>
+
+            <section class="col-lg-9">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <span class="small text-muted" th:text="#{cardapio.resultados.ajuda}">Os filtros selecionados são combinados.</span>
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="badge rounded-pill text-bg-light border text-dark" th:text="#{cardapio.resultados.contagem(${quantidadeResultados})}">0 pratos encontrados</span>
+                        <a th:href="@{/cardapio}" class="small text-decoration-none d-lg-none" th:text="#{cardapio.filtros.limpar}">Limpar</a>
                     </div>
                 </div>
-            </div>
+                <div th:if="${#maps.isEmpty(categorias)}" class="card p-5 text-center">
+                    <div class="display-6 mb-2">⌕</div>
+                    <h2 class="h4 font-serif" th:text="#{cardapio.sem_resultados}">Nenhum prato encontrado</h2>
+                    <p class="text-muted" th:text="#{cardapio.sem_resultados.ajuda}">Tente retirar um filtro ou pesquisar outro termo.</p>
+                    <div><a th:href="@{/cardapio}" class="btn btn-outline-custom" th:text="#{cardapio.filtros.limpar}">Limpar filtros</a></div>
+                </div>
+
+                <section th:each="cat : ${categorias}" class="mb-5">
+                    <h2 class="menu-category-title font-serif" th:text="${cat.key}">Categoria</h2>
+                    <div class="row g-3 g-xl-4">
+                        <div class="col-md-6 col-xl-4" th:each="prato : ${cat.value}">
+                            <article class="card card-prato h-100">
+                                <img class="menu-card-image" th:src="${#strings.isEmpty(prato.fotoUrl) ? '/images/prato-placeholder.svg' : prato.fotoUrl}" th:alt="${prato.nome}" loading="lazy">
+                                <div class="menu-card-body d-flex flex-column h-100">
+                                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                        <h3 class="h5 font-serif mb-0" style="color:var(--oh-green)" th:text="${prato.nome}">Prato</h3>
+                                        <div class="text-end text-nowrap">
+                                            <div th:if="${prato.precoPendente or prato.preco == null}" class="small fw-semibold text-muted" th:text="#{cardapio.preco_a_definir}">Preço a definir</div>
+                                            <th:block th:unless="${prato.precoPendente or prato.preco == null}" th:with="atual=${precos[prato.id]}">
+                                                <div th:if="${atual.compareTo(prato.preco) < 0}" class="preco-antigo" th:text="${'R$ ' + #numbers.formatDecimal(prato.preco, 1, 'POINT', 2, 'COMMA')}"></div>
+                                                <div class="fw-bold" style="color:var(--oh-green)" th:text="${'R$ ' + #numbers.formatDecimal(atual, 1, 'POINT', 2, 'COMMA')}"></div>
+                                            </th:block>
+                                        </div>
+                                    </div>
+                                    <p class="small text-muted mb-3" th:text="${prato.descricao}">Descrição</p>
+                                    <div class="d-flex flex-wrap gap-1 mb-3">
+                                        <span th:if="${prato.vegano}" class="badge rounded-pill text-bg-success" th:text="#{cardapio.filtros.vegano}">Vegano</span>
+                                        <span th:if="${prato.vegetariano and not prato.vegano}" class="badge rounded-pill text-bg-light border text-dark" th:text="#{cardapio.filtros.vegetariano}">Vegetariano</span>
+                                        <span th:if="${prato.isSemGluten()}" class="badge rounded-pill text-bg-light border text-dark" th:text="#{cardapio.filtros.sem_gluten_confirmado}">Sem glúten confirmado</span>
+                                        <span th:if="${prato.isReceitaSemGluten() and not prato.isSemGluten()}" class="badge rounded-pill text-bg-warning" th:text="#{cardapio.filtros.sem_gluten_receita}">Receita sem glúten*</span>
+                                        <span th:if="${prato.isSemLactose()}" class="badge rounded-pill text-bg-light border text-dark" th:text="#{cardapio.filtros.sem_lactose_confirmado}">Sem lactose confirmado</span>
+                                        <span th:if="${prato.isReceitaSemLactose() and not prato.isSemLactose()}" class="badge rounded-pill text-bg-warning" th:text="#{cardapio.filtros.sem_lactose_receita}">Receita sem lactose*</span>
+                                    </div>
+                                    <div class="small text-muted mt-auto" th:if="${not #sets.isEmpty(prato.ingredientes)}">
+                                        <strong th:text="#{cardapio.ingredientes}">Ingredientes:</strong>
+                                        <span th:each="i, st : ${prato.ingredientes}" th:text="${i.nome} + (${st.last} ? '' : ', ')"></span>
+                                    </div>
+                                    <div class="allergen-warning mt-3" th:if="${prato.possuiRiscoContaminacaoCruzada}">
+                                        <strong th:text="#{cardapio.alergenicos.risco}">Risco de contaminação cruzada informado.</strong>
+                                        <span th:text="#{cardapio.alergenicos.risco.ajuda}">Consulte a equipe antes de consumir.</span>
+                                    </div>
+                                    <div class="small text-muted mt-2" th:if="${prato.observacaoAlergenicos != null and !#strings.isEmpty(prato.observacaoAlergenicos)}" th:text="${prato.observacaoAlergenicos}"></div>
+                                </div>
+                            </article>
+                        </div>
+                    </div>
+                </section>
+            </section>
         </div>
-    </section>
+    </div>
 </main>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 </body>

@@ -23,6 +23,9 @@ public class PrecoService {
 
     /** Menor preço entre as promoções vigentes hoje; o preço normal se não houver promoção. */
     public BigDecimal precoAtual(Prato prato) {
+        if (prato.isPrecoPendente() || prato.getPreco() == null) {
+            throw new IllegalArgumentException("O preço do prato ainda não foi definido: " + prato.getNome());
+        }
         return precosAtuais(List.of(prato)).get(prato.getId());
     }
 
@@ -31,6 +34,7 @@ public class PrecoService {
         List<Promocao> vigentes = promocaoRepository.findVigentes(LocalDate.now());
         Map<Long, BigDecimal> precos = new HashMap<>();
         for (Prato prato : pratos) {
+            if (prato.isPrecoPendente() || prato.getPreco() == null) continue;
             BigDecimal melhor = prato.getPreco();
             for (Promocao promocao : vigentes) {
                 boolean incluiPrato = promocao.getPratos().stream().anyMatch(p -> p.getId().equals(prato.getId()));

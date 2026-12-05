@@ -1,45 +1,38 @@
 <!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Pratos')}"></head>
+<html th:lang="${#locale.language + '-' + #locale.country}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{admin.pratos.titulo})}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: nav}"></nav>
-<main class="container">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="h3 mb-0">Gerenciar cardápio</h1>
-        <a th:href="@{/admin/pratos/novo}" class="btn btn-dark">Novo prato</a>
-    </div>
+<main class="container py-4">
     <div th:replace="~{fragments/layout :: alertas}"></div>
-    <table class="table table-hover bg-white align-middle">
-        <thead><tr><th>Nome</th><th>Categoria</th><th>Ingredientes</th><th class="text-end">Preço</th><th class="text-end">Preço hoje</th><th>Situação</th><th></th></tr></thead>
-        <tbody>
-        <tr th:each="p : ${pratos}" th:classappend="${!p.disponivel} ? 'text-muted'">
-            <td>
-                <div class="fw-semibold" th:text="${p.nome}"></div>
-                <div class="small text-muted" th:text="${p.descricao}"></div>
-            </td>
-            <td th:text="${p.categoria}"></td>
-            <td class="small"><span th:each="i, st : ${p.ingredientes}" th:text="${i.nome} + (${st.last} ? '' : ', ')"></span></td>
-            <td class="text-end" th:text="${'R$ ' + #numbers.formatDecimal(p.preco, 1, 'POINT', 2, 'COMMA')}"></td>
-            <td class="text-end" th:classappend="${precos[p.id].compareTo(p.preco) < 0} ? ' fw-semibold'"
-                th:text="${'R$ ' + #numbers.formatDecimal(precos[p.id], 1, 'POINT', 2, 'COMMA')}"></td>
-            <td>
-                <span th:if="${p.disponivel}" class="badge border text-dark">Disponível</span>
-                <span th:unless="${p.disponivel}" class="badge border text-dark">Indisponível</span>
-            </td>
-            <td class="text-end text-nowrap">
-                <a th:href="@{/admin/pratos/{id}/editar(id=${p.id})}" class="btn btn-sm btn-outline-secondary" title="Editar"> </a>
-                <form th:action="@{/admin/pratos/{id}/disponibilidade(id=${p.id})}" method="post" class="d-inline">
-                    <button class="btn btn-sm btn-outline-secondary" th:title="${p.disponivel} ? 'Tirar do cardápio' : 'Voltar ao cardápio'">
-                        </button>
-                </form>
-                <form th:action="@{/admin/pratos/{id}/excluir(id=${p.id})}" method="post" class="d-inline"
-                      onsubmit="return confirm('Excluir este prato?')">
-                    <button class="btn btn-sm btn-outline-secondary" title="Excluir"> </button>
-                </form>
-            </td>
-        </tr>
-        </tbody>
-    </table>
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div><span class="section-kicker" th:text="#{admin.pratos.subtitulo}">Administre os pratos</span><h1 class="h2 font-serif mb-0" style="color:var(--oh-green)" th:text="#{admin.pratos.titulo}">Gerenciar cardápio</h1></div>
+        <a th:href="@{/admin/pratos/novo}" class="btn btn-success" th:text="#{admin.pratos.novo}">Novo prato</a>
+    </div>
+    <div class="card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th th:text="#{admin.pratos.nome}">Nome</th><th th:text="#{admin.pratos.categoria}">Categoria</th><th th:text="#{admin.pratos.ingredientes}">Ingredientes</th><th class="text-end" th:text="#{admin.pratos.preco}">Preço</th><th class="text-end" th:text="#{admin.pratos.preco_hoje}">Preço hoje</th><th th:text="#{admin.pratos.situacao}">Situação</th><th th:text="#{admin.pratos.alergenicos}">Alergênicos</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="p : ${pratos}" th:classappend="${!p.disponivel} ? 'text-muted'">
+                    <td><div class="fw-semibold" th:text="${p.nome}"></div><div class="small text-muted" th:text="${p.descricao}"></div></td>
+                    <td th:text="${p.categoria}"></td>
+                    <td class="small"><span th:each="i, st : ${p.ingredientes}" th:text="${i.nome} + (${st.last} ? '' : ', ')"></span></td>
+                    <td class="text-end"><span th:if="${p.precoPendente or p.preco == null}" class="text-muted" th:text="#{admin.pratos.preco_a_definir}">A definir</span><span th:unless="${p.precoPendente or p.preco == null}" th:text="${'R$ ' + #numbers.formatDecimal(p.preco, 1, 'POINT', 2, 'COMMA')}"></span></td>
+                    <td class="text-end"><span th:if="${p.precoPendente or p.preco == null}" class="text-muted">—</span><span th:unless="${p.precoPendente or p.preco == null}" th:classappend="${precos[p.id].compareTo(p.preco) < 0} ? ' fw-semibold'" th:text="${'R$ ' + #numbers.formatDecimal(precos[p.id], 1, 'POINT', 2, 'COMMA')}"></span></td>
+                    <td><span th:if="${p.disponivel}" class="badge text-bg-success" th:text="#{admin.pratos.disponivel}">Disponível</span><span th:unless="${p.disponivel}" class="badge text-bg-secondary" th:text="#{admin.pratos.indisponivel}">Indisponível</span></td>
+                    <td><span th:if="${p.riscoContaminacaoCruzada != true and (p.riscoContaminacaoCruzada == null or p.classificacaoAlergenicaDesconhecida)}" class="badge text-bg-warning" th:text="#{admin.pratos.alergenicos.pendente}">Revisão pendente</span><span th:if="${p.riscoContaminacaoCruzada == true}" class="badge text-bg-danger" th:text="#{admin.pratos.alergenicos.risco}">Risco informado</span><span th:if="${p.riscoContaminacaoCruzada == false and !p.classificacaoAlergenicaDesconhecida}" class="badge text-bg-success" th:text="#{admin.pratos.alergenicos.confirmado}">Dados confirmados</span></td>
+                    <td class="text-end text-nowrap">
+                        <a th:href="@{/admin/pratos/{id}/editar(id=${p.id})}" class="btn btn-sm btn-outline-primary" th:text="#{admin.pratos.editar}">Editar</a>
+                        <form th:action="@{/admin/pratos/{id}/disponibilidade(id=${p.id})}" method="post" class="d-inline"><button class="btn btn-sm btn-outline-secondary" th:text="${p.disponivel} ? #{admin.pratos.tirar_cardapio} : #{admin.pratos.voltar_cardapio}">Disponibilidade</button></form>
+                        <form th:action="@{/admin/pratos/{id}/excluir(id=${p.id})}" method="post" class="d-inline" th:attr="onsubmit=|return confirm('#{admin.pratos.confirmar_excluir}')|"><button class="btn btn-sm btn-outline-danger" th:text="#{admin.pratos.excluir}">Excluir</button></form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(pratos)}"><td colspan="8" class="text-center text-muted py-4" th:text="#{admin.pratos.vazio}">Nenhum prato cadastrado.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
 </main>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 </body>

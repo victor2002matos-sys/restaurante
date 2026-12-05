@@ -12,7 +12,11 @@ public interface PratoRepository extends JpaRepository<Prato, Long> {
 
     List<Prato> findByDisponivelTrueOrderByCategoriaAscNomeAsc();
 
+    List<Prato> findByDisponivelTrueAndPrecoPendenteFalseOrderByCategoriaAscNomeAsc();
+
     boolean existsByNomeIgnoreCase(String nome);
+
+    java.util.Optional<Prato> findByNomeIgnoreCase(String nome);
 
     boolean existsByNomeIgnoreCaseAndIdNot(String nome, Long id);
 

@@ -1,52 +1,56 @@
 <!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Funcionário')}"></head>
+<html th:lang="${#locale.language + '-' + #locale.country}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{admin.funcionarios.titulo})}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: nav}"></nav>
 <main class="container" style="max-width: 720px">
-    <h1 class="h3 mb-3" th:text="${novo} ? 'Novo funcionário' : 'Editar funcionário'"></h1>
+    <h1 class="h3 mb-3 font-serif" style="color:var(--oh-green)" th:text="${novo} ? #{admin.funcionarios.novo} : #{admin.funcionarios.editar}">Funcionário</h1>
     <form th:action="@{/admin/funcionarios}" th:object="${funcionario}" method="post" class="card card-body">
         <input type="hidden" name="novo" th:value="${novo}">
         <div class="row g-3">
             <div class="col-md-4">
-                <label class="form-label">CPF *</label>
-                <input class="form-control" th:field="*{cpf}" th:readonly="${!novo}" th:errorclass="is-invalid" placeholder="Somente números">
+                <label class="form-label" th:text="#{admin.funcionarios.cpf} + ' *'">CPF *</label>
+                <input class="form-control" th:field="*{cpf}" th:readonly="${!novo}" th:errorclass="is-invalid" th:placeholder="#{admin.funcionarios.somente_numeros}">
                 <div class="invalid-feedback" th:errors="*{cpf}"></div>
             </div>
             <div class="col-md-8">
-                <label class="form-label">Nome *</label>
+                <label class="form-label" th:text="#{admin.funcionarios.nome} + ' *'">Nome *</label>
                 <input class="form-control" th:field="*{nome}" th:errorclass="is-invalid">
                 <div class="invalid-feedback" th:errors="*{nome}"></div>
             </div>
             <div class="col-md-4">
-                <label class="form-label">Telefone</label>
+                <label class="form-label" th:text="#{admin.funcionarios.telefone}">Telefone</label>
                 <input class="form-control" th:field="*{telefone}">
             </div>
+            <div class="col-md-8">
+                <label class="form-label" th:text="#{clientes.email}">E-mail para recuperação</label>
+                <input class="form-control" type="email" th:field="*{email}" autocomplete="email">
+            </div>
             <div class="col-md-4">
-                <label class="form-label">Função *</label>
+                <label class="form-label" th:text="#{admin.funcionarios.funcao} + ' *'">Função *</label>
                 <select class="form-select" th:field="*{funcao}" th:errorclass="is-invalid">
-                    <option value="">Selecione...</option>
+                    <option value="" th:text="#{admin.funcionarios.selecione}">Selecione...</option>
                     <option th:each="f : ${funcoes}" th:value="${f}" th:text="${f.descricao}"></option>
                 </select>
                 <div class="invalid-feedback" th:errors="*{funcao}"></div>
             </div>
             <div class="col-md-4">
-                <label class="form-label">Turno *</label>
+                <label class="form-label" th:text="#{admin.funcionarios.turno} + ' *'">Turno *</label>
                 <select class="form-select" th:field="*{turno}" th:errorclass="is-invalid">
-                    <option value="">Selecione...</option>
+                    <option value="" th:text="#{admin.funcionarios.selecione}">Selecione...</option>
                     <option th:each="t : ${turnos}" th:value="${t}" th:text="${t.descricao}"></option>
                 </select>
                 <div class="invalid-feedback" th:errors="*{turno}"></div>
             </div>
             <div class="col-md-6">
-                <label class="form-label" th:text="${novo} ? 'Senha *' : 'Nova senha (deixe em branco para manter)'"></label>
+                <label class="form-label" th:text="${novo} ? #{clientes.senha_inicial} : #{clientes.nova_senha}">Senha</label>
                 <input class="form-control" type="password" name="novaSenha" th:classappend="${erroSenha} ? 'is-invalid'" autocomplete="new-password">
                 <div class="invalid-feedback" th:text="${erroSenha}"></div>
             </div>
         </div>
         <div class="mt-4 d-flex gap-2">
-            <button class="btn btn-dark">Salvar</button>
-            <a th:href="@{/admin/funcionarios}" class="btn btn-outline-secondary">Cancelar</a>
+            <button class="btn btn-dark" th:text="#{admin.funcionarios.salvar}">Salvar</button>
+            <a th:href="@{/admin/funcionarios}" class="btn btn-outline-secondary" th:text="#{admin.funcionarios.cancelar}">Cancelar</a>
         </div>
     </form>
 </main>

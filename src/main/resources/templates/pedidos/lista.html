@@ -1,22 +1,22 @@
 <!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Pedidos')}"></head>
+<html th:lang="${#locale.language + '-' + #locale.country}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{pedidos.lista.titulo})}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: nav}"></nav>
 <main class="container">
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="h3 mb-0">Pedidos</h1>
-        <a th:href="@{/pedidos/novo}" class="btn btn-dark">Novo pedido</a>
+        <h1 class="h3 mb-0 font-serif fw-bold" style="color: #233D32;" th:text="#{pedidos.lista.titulo}">Pedidos</h1>
+        <a th:href="@{/pedidos/novo}" class="btn btn-success" th:text="#{pedidos.novo.botao}">Novo pedido</a>
     </div>
     <div th:replace="~{fragments/layout :: alertas}"></div>
     <table class="table table-hover bg-white align-middle">
-        <thead><tr><th>#</th><th>Data</th><th>Mesa</th><th>Cliente</th><th>Garçom</th><th>Status</th><th class="text-end">Total</th><th></th></tr></thead>
+        <thead><tr><th>#</th><th th:text="#{pedidos.coluna.data}">Data</th><th th:text="#{pedidos.coluna.mesa}">Mesa</th><th th:text="#{pedidos.coluna.cliente}">Cliente</th><th th:text="#{pedidos.coluna.garcom}">Garçom</th><th th:text="#{pedidos.coluna.status}">Status</th><th class="text-end" th:text="#{pedidos.coluna.total}">Total</th><th></th></tr></thead>
         <tbody>
         <tr th:each="p : ${pedidos}">
             <td><a th:href="@{/pedidos/{id}(id=${p.id})}" th:text="${p.id}"></a></td>
             <td th:text="${#temporals.format(p.dataHora, 'dd/MM HH:mm')}"></td>
             <td th:text="${p.mesa.numero}"></td>
-            <td th:text="${p.cliente?.nome ?: '—'}"></td>
+            <td th:text="${#strings.isEmpty(p.nomeCliente) ? (p.cliente != null ? p.cliente.nome : '—') : p.nomeCliente}"></td>
             <td th:text="${p.funcionario.nome}"></td>
             <td><span th:replace="~{fragments/layout :: status(${p.status})}"></span></td>
             <td class="text-end" th:text="${'R$ ' + #numbers.formatDecimal(p.total, 1, 'POINT', 2, 'COMMA')}"></td>
@@ -25,7 +25,7 @@
                     <input type="hidden" name="voltar" value="lista">
                     <button class="btn btn-sm btn-outline-secondary" th:text="'→ ' + ${p.status.proximo().descricao}"></button>
                 </form>
-                <a th:href="@{/pedidos/{id}(id=${p.id})}" class="btn btn-sm btn-outline-secondary">Detalhes</a>
+                <a th:href="@{/pedidos/{id}(id=${p.id})}" class="btn btn-sm btn-outline-secondary" th:text="#{pedidos.detalhes}">Detalhes</a>
             </td>
         </tr>
         </tbody>

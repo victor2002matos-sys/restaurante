@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language + '-' + #locale.country}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{admin.ingredientes.editar.titulo})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="container py-4" style="max-width:980px">
+    <div class="d-flex justify-content-between align-items-end gap-3 mb-4">
+        <div><span class="section-kicker" th:text="#{admin.ingredientes.kicker}">Cadastro e classificação</span><h1 class="font-serif mb-0" style="color:var(--oh-green)" th:text="${ingrediente.id == null} ? #{admin.ingredientes.novo.titulo} : #{admin.ingredientes.editar.titulo}">Ingrediente</h1></div>
+        <a th:href="@{/admin/ingredientes}" class="btn btn-outline-secondary" th:text="#{clientes.cancelar}">Voltar</a>
+    </div>
+    <div class="alert alert-warning" th:text="#{admin.ingredientes.aviso}">Não informado não significa ausência.</div>
+    <form th:action="@{/admin/ingredientes}" th:object="${ingrediente}" method="post" class="card p-3 p-lg-4">
+        <input type="hidden" th:field="*{id}">
+        <div class="mb-4">
+            <label class="form-label fw-semibold" for="nomeIngrediente" th:text="#{admin.ingredientes.nome}">Nome *</label>
+            <input id="nomeIngrediente" class="form-control" th:field="*{nome}" th:errorclass="is-invalid" required maxlength="80">
+            <div class="invalid-feedback" th:errors="*{nome}"></div>
+        </div>
+        <div class="row g-3">
+            <div class="col-12"><h2 class="h5 font-serif mb-0" style="color:var(--oh-green)" th:text="#{admin.ingredientes.grupo.dieta}">Classificação de dieta</h2></div>
+            <div class="col-md-6"><label class="form-label" th:text="#{admin.ingredientes.vegano}">É vegano?</label><select class="form-select" th:field="*{vegano}"><option value="" th:text="#{admin.ingredientes.desconhecido}">Desconhecido</option><option value="true" th:text="#{admin.ingredientes.sim}">Sim</option><option value="false" th:text="#{admin.ingredientes.nao}">Não</option></select></div>
+            <div class="col-md-6"><label class="form-label" th:text="#{admin.ingredientes.vegetariano}">É vegetariano?</label><select class="form-select" th:field="*{vegetariano}"><option value="" th:text="#{admin.ingredientes.desconhecido}">Desconhecido</option><option value="true" th:text="#{admin.ingredientes.sim}">Sim</option><option value="false" th:text="#{admin.ingredientes.nao}">Não</option></select></div>
+            <div class="col-12 mt-4"><h2 class="h5 font-serif mb-0" style="color:var(--oh-green)" th:text="#{admin.ingredientes.grupo.alergenicos}">Alergênicos</h2><p class="small text-muted mb-0" th:text="#{admin.ingredientes.grupo.ajuda}">Use desconhecido sempre que não houver informação confiável.</p></div>
+            <div class="col-md-4"><label class="form-label" th:text="#{admin.ingredientes.alergeno.gluten}">Glúten</label><select class="form-select" th:field="*{contemGluten}"><option value="" th:text="#{admin.ingredientes.desconhecido}">Desconhecido</option><option value="true" th:text="#{admin.ingredientes.contem}">Contém</option><option value="false" th:text="#{admin.ingredientes.nao_contem}">Não contém</option></select></div>
+            <div class="col-md-4"><label class="form-label" th:text="#{admin.ingredientes.alergeno.lactose}">Lactose</label><select class="form-select" th:field="*{contemLactose}"><option value="" th:text="#{admin.ingredientes.desconhecido}">Desconhecido</option><option value="true" th:text="#{admin.ingredientes.contem}">Contém</option><option value="false" th:text="#{admin.ingredientes.nao_contem}">Não contém</option></select></div>
+            <div class="col-md-4"><label class="form-label" th:text="#{admin.ingredientes.alergeno.leite}">Leite e derivados</label><select class="form-select" th:field="*{contemLeite}"><option value="" th:text="#{admin.ingredientes.desconhecido}">Desconhecido</option><option value="true" th:text="#{admin.ingredientes.contem}">Contém</option><option value="false" th:text="#{admin.ingredientes.nao_contem}">Não contém</option></select></div>
+            <div class="col-md-4"><label class="form-label" th:text="#{admin.ingredientes.alergeno.ovos}">Ovos</label><select class="form-select" th:field="*{contemOvos}"><option value="" th:text="#{admin.ingredientes.desconhecido}">Desconhecido</option><option value="true" th:text="#{admin.ingredientes.contem}">Contém</option><option value="false" th:text="#{admin.ingredientes.nao_contem}">Não contém</option></select></div>
+            <div class="col-md-4"><label class="form-label" th:text="#{admin.ingredientes.alergeno.soja}">Soja</label><select class="form-select" th:field="*{contemSoja}"><option value="" th:text="#{admin.ingredientes.desconhecido}">Desconhecido</option><option value="true" th:text="#{admin.ingredientes.contem}">Contém</option><option value="false" th:text="#{admin.ingredientes.nao_contem}">Não contém</option></select></div>
+            <div class="col-md-4"><label class="form-label" th:text="#{admin.ingredientes.alergeno.amendoim}">Amendoim</label><select class="form-select" th:field="*{contemAmendoim}"><option value="" th:text="#{admin.ingredientes.desconhecido}">Desconhecido</option><option value="true" th:text="#{admin.ingredientes.contem}">Contém</option><option value="false" th:text="#{admin.ingredientes.nao_contem}">Não contém</option></select></div>
+            <div class="col-md-4"><label class="form-label" th:text="#{admin.ingredientes.alergeno.castanhas}">Castanhas</label><select class="form-select" th:field="*{contemCastanhas}"><option value="" th:text="#{admin.ingredientes.desconhecido}">Desconhecido</option><option value="true" th:text="#{admin.ingredientes.contem}">Contém</option><option value="false" th:text="#{admin.ingredientes.nao_contem}">Não contém</option></select></div>
+            <div class="col-md-4"><label class="form-label" th:text="#{admin.ingredientes.alergeno.peixes}">Peixes</label><select class="form-select" th:field="*{contemPeixes}"><option value="" th:text="#{admin.ingredientes.desconhecido}">Desconhecido</option><option value="true" th:text="#{admin.ingredientes.contem}">Contém</option><option value="false" th:text="#{admin.ingredientes.nao_contem}">Não contém</option></select></div>
+            <div class="col-md-4"><label class="form-label" th:text="#{admin.ingredientes.alergeno.crustaceos}">Crustáceos</label><select class="form-select" th:field="*{contemCrustaceos}"><option value="" th:text="#{admin.ingredientes.desconhecido}">Desconhecido</option><option value="true" th:text="#{admin.ingredientes.contem}">Contém</option><option value="false" th:text="#{admin.ingredientes.nao_contem}">Não contém</option></select></div>
+            <div class="col-md-4"><label class="form-label" th:text="#{admin.ingredientes.alergeno.moluscos}">Moluscos</label><select class="form-select" th:field="*{contemMoluscos}"><option value="" th:text="#{admin.ingredientes.desconhecido}">Desconhecido</option><option value="true" th:text="#{admin.ingredientes.contem}">Contém</option><option value="false" th:text="#{admin.ingredientes.nao_contem}">Não contém</option></select></div>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+            <button class="btn btn-success" type="submit" th:text="#{admin.ingredientes.salvar}">Salvar classificação</button>
+            <a th:href="@{/admin/ingredientes}" class="btn btn-outline-secondary" th:text="#{clientes.cancelar}">Cancelar</a>
+        </div>
+    </form>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
