@@ -34,3 +34,17 @@ build/
 
 !.vscode/extensions.json
 !.vscode/launch.json
+
+# Configuração privada e arquivos locais
+.env
+.env.*
+!.env.example
+application-local.properties
+application-local.yml
+application-local.yaml
+*.log
+*.dump
+*.backup
+*.p12
+*.jks
+*.pem
