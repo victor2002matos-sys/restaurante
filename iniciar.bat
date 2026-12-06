@@ -5,10 +5,10 @@ title OHMELETE - servidor
 cd /d "%~dp0"
 
 REM Se o sistema ja estiver rodando, so abre o navegador
-powershell -NoProfile -Command "try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 3 http://localhost:8080 | Out-Null; exit 0 } catch { exit 1 }"
+powershell -NoProfile -Command "try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 3 http://localhost:8081 | Out-Null; exit 0 } catch { exit 1 }"
 if %errorlevel%==0 (
-    echo O sistema ja esta ligado. Abrindo http://localhost:8080 ...
-    start "" http://localhost:8080
+    echo O sistema ja esta ligado. Abrindo http://localhost:8081 ...
+    start "" http://localhost:8081
     timeout /t 5 >nul
     exit /b
 )
@@ -34,7 +34,7 @@ echo O navegador abre sozinho quando estiver pronto. Para desligar, feche esta j
 echo.
 
 REM Espera o sistema responder e abre o navegador, em paralelo
-start "" /b powershell -NoProfile -WindowStyle Hidden -Command "for ($i=0; $i -lt 300; $i++) { try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 http://localhost:8080 | Out-Null; Start-Process 'http://localhost:8080'; break } catch { Start-Sleep 2 } }"
+start "" /b powershell -NoProfile -WindowStyle Hidden -Command "for ($i=0; $i -lt 300; $i++) { try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 http://localhost:8081 | Out-Null; Start-Process 'http://localhost:8081'; break } catch { Start-Sleep 2 } }"
 
 call "%~dp0mvnw.cmd" spring-boot:run "-Dspring-boot.run.jvmArguments=-Djdk.net.unixdomain.tmpdir=target/uds"
 

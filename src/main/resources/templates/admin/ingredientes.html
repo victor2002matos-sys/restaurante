@@ -1,23 +1,61 @@
 <!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Ingredientes')}"></head>
+<html th:lang="${#locale.language + '-' + #locale.country}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{admin.ingredientes.titulo})}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: nav}"></nav>
-<main class="container" style="max-width: 720px">
-    <h1 class="h3 mb-3">Ingredientes</h1>
+<main class="container py-4" style="max-width:1100px">
     <div th:replace="~{fragments/layout :: alertas}"></div>
-    <form th:action="@{/admin/ingredientes}" method="post" class="d-flex gap-2 mb-3">
-        <input class="form-control" name="nome" placeholder="Nome do novo ingrediente" required maxlength="80">
-        <button class="btn btn-dark text-nowrap">Adicionar</button>
-    </form>
-    <ul class="list-group">
-        <li class="list-group-item d-flex justify-content-between align-items-center" th:each="i : ${ingredientes}">
-            <span th:text="${i.nome}"></span>
-            <form th:action="@{/admin/ingredientes/{id}/excluir(id=${i.id})}" method="post" onsubmit="return confirm('Excluir este ingrediente?')">
-                <button class="btn btn-sm btn-outline-secondary"> </button>
-            </form>
-        </li>
-    </ul>
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div><span class="section-kicker" th:text="#{admin.ingredientes.kicker}">Cadastro e classificação</span><h1 class="font-serif mb-0" style="color:var(--oh-green)" th:text="#{admin.ingredientes.titulo}">Ingredientes</h1></div>
+        <a th:href="@{/admin/ingredientes/novo}" class="btn btn-success" th:text="#{admin.ingredientes.novo.botao}">Novo ingrediente</a>
+    </div>
+    <div class="alert alert-warning" th:text="#{admin.ingredientes.aviso}">Não informado não significa ausência. Classifique cada ingrediente com base na ficha técnica.</div>
+    <div class="card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead><tr>
+                    <th th:text="#{admin.ingredientes.nome}">Ingrediente</th>
+                    <th th:text="#{admin.ingredientes.vegano}">Vegano</th>
+                    <th th:text="#{admin.ingredientes.vegetariano}">Vegetariano</th>
+                    <th th:text="#{admin.ingredientes.alergeno.gluten}">Glúten</th>
+                    <th th:text="#{admin.ingredientes.alergeno.lactose}">Lactose</th>
+                    <th th:text="#{admin.ingredientes.alergeno.leite}">Leite</th>
+                    <th th:text="#{admin.ingredientes.alergeno.ovos}">Ovos</th>
+                    <th th:text="#{admin.ingredientes.alergeno.soja}">Soja</th>
+                    <th th:text="#{admin.ingredientes.alergeno.amendoim}">Amendoim</th>
+                    <th th:text="#{admin.ingredientes.alergeno.castanhas}">Castanhas</th>
+                    <th th:text="#{admin.ingredientes.alergeno.peixes}">Peixes</th>
+                    <th th:text="#{admin.ingredientes.alergeno.crustaceos}">Crustáceos</th>
+                    <th th:text="#{admin.ingredientes.alergeno.moluscos}">Moluscos</th>
+                    <th class="text-end" th:text="#{admin.ingredientes.acoes}">Ações</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="i : ${ingredientes}">
+                    <td class="fw-semibold text-nowrap" th:text="${i.nome}">Ingrediente</td>
+                    <td th:text="${i.vegano == null ? #messages.msg('admin.ingredientes.desconhecido') : (i.vegano ? #messages.msg('admin.ingredientes.sim') : #messages.msg('admin.ingredientes.nao'))}">Desconhecido</td>
+                    <td th:text="${i.vegetariano == null ? #messages.msg('admin.ingredientes.desconhecido') : (i.vegetariano ? #messages.msg('admin.ingredientes.sim') : #messages.msg('admin.ingredientes.nao'))}">Desconhecido</td>
+                    <td th:text="${i.contemGluten == null ? #messages.msg('admin.ingredientes.desconhecido') : (i.contemGluten ? #messages.msg('admin.ingredientes.contem') : #messages.msg('admin.ingredientes.nao_contem'))}">Desconhecido</td>
+                    <td th:text="${i.contemLactose == null ? #messages.msg('admin.ingredientes.desconhecido') : (i.contemLactose ? #messages.msg('admin.ingredientes.contem') : #messages.msg('admin.ingredientes.nao_contem'))}">Desconhecido</td>
+                    <td th:text="${i.contemLeite == null ? #messages.msg('admin.ingredientes.desconhecido') : (i.contemLeite ? #messages.msg('admin.ingredientes.contem') : #messages.msg('admin.ingredientes.nao_contem'))}">Desconhecido</td>
+                    <td th:text="${i.contemOvos == null ? #messages.msg('admin.ingredientes.desconhecido') : (i.contemOvos ? #messages.msg('admin.ingredientes.contem') : #messages.msg('admin.ingredientes.nao_contem'))}">Desconhecido</td>
+                    <td th:text="${i.contemSoja == null ? #messages.msg('admin.ingredientes.desconhecido') : (i.contemSoja ? #messages.msg('admin.ingredientes.contem') : #messages.msg('admin.ingredientes.nao_contem'))}">Desconhecido</td>
+                    <td th:text="${i.contemAmendoim == null ? #messages.msg('admin.ingredientes.desconhecido') : (i.contemAmendoim ? #messages.msg('admin.ingredientes.contem') : #messages.msg('admin.ingredientes.nao_contem'))}">Desconhecido</td>
+                    <td th:text="${i.contemCastanhas == null ? #messages.msg('admin.ingredientes.desconhecido') : (i.contemCastanhas ? #messages.msg('admin.ingredientes.contem') : #messages.msg('admin.ingredientes.nao_contem'))}">Desconhecido</td>
+                    <td th:text="${i.contemPeixes == null ? #messages.msg('admin.ingredientes.desconhecido') : (i.contemPeixes ? #messages.msg('admin.ingredientes.contem') : #messages.msg('admin.ingredientes.nao_contem'))}">Desconhecido</td>
+                    <td th:text="${i.contemCrustaceos == null ? #messages.msg('admin.ingredientes.desconhecido') : (i.contemCrustaceos ? #messages.msg('admin.ingredientes.contem') : #messages.msg('admin.ingredientes.nao_contem'))}">Desconhecido</td>
+                    <td th:text="${i.contemMoluscos == null ? #messages.msg('admin.ingredientes.desconhecido') : (i.contemMoluscos ? #messages.msg('admin.ingredientes.contem') : #messages.msg('admin.ingredientes.nao_contem'))}">Desconhecido</td>
+                    <td class="text-end text-nowrap">
+                        <a th:href="@{/admin/ingredientes/{id}/editar(id=${i.id})}" class="btn btn-sm btn-outline-primary" th:text="#{admin.ingredientes.editar}">Editar</a>
+                        <form class="d-inline" th:action="@{/admin/ingredientes/{id}/excluir(id=${i.id})}" method="post" onsubmit="return confirm('Excluir este ingrediente?')">
+                            <button class="btn btn-sm btn-outline-danger" type="submit" th:text="#{admin.ingredientes.excluir}">Excluir</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(ingredientes)}"><td colspan="14" class="text-center text-muted py-4" th:text="#{admin.ingredientes.vazio}">Nenhum ingrediente cadastrado.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
 </main>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 </body>

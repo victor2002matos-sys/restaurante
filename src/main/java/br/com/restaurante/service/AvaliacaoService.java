@@ -5,12 +5,14 @@ import br.com.restaurante.domain.Pedido;
 import br.com.restaurante.domain.StatusPedido;
 import br.com.restaurante.repository.AvaliacaoRepository;
 import br.com.restaurante.repository.PedidoRepository;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 
-/** Avaliação do atendimento pelo cliente (RF013, UC-3). */
+/** Avaliação pública do atendimento (RF013, UC-3), sem exigir login do cliente. */
 @Service
 @Transactional
 public class AvaliacaoService {
@@ -23,12 +25,19 @@ public class AvaliacaoService {
         this.pedidoRepository = pedidoRepository;
     }
 
-    /** Confere se o pedido pode ser avaliado (UC-3, passo 4): basta o número do pedido. */
+    private void impedirAvaliacaoPorFuncionario() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated()) return;
+        boolean funcionario = auth.getAuthorities().stream().anyMatch(a ->
+                a.getAuthority().equals("ROLE_GERENTE") || a.getAuthority().equals("ROLE_GARCOM")
+                        || a.getAuthority().equals("ROLE_COZINHEIRO"));
+        if (funcionario) throw new RegraNegocioException("Funcionários não podem registrar avaliações.");
+    }
+
     @Transactional(readOnly = true)
     public Pedido validarPedido(Long pedidoId) {
-        if (pedidoId == null) {
-            throw new RegraNegocioException("Informe o número do pedido.");
-        }
+        impedirAvaliacaoPorFuncionario();
+        if (pedidoId == null) throw new RegraNegocioException("Informe o número do pedido.");
         Pedido pedido = pedidoRepository.findById(pedidoId)
                 .orElseThrow(() -> new RegraNegocioException("Pedido #" + pedidoId + " não encontrado."));
         if (pedido.getStatus() != StatusPedido.FINALIZADO) {
@@ -43,13 +52,8 @@ public class AvaliacaoService {
 
     public Avaliacao avaliar(Long pedidoId, Integer nota, String comentario) {
         Pedido pedido = validarPedido(pedidoId);
-        // RN004 / UC-3 fluxo alternativo do passo 6
-        if (nota == null || nota < 1 || nota > 10) {
-            throw new RegraNegocioException("A nota deve estar entre 1 e 10.");
-        }
-        if (comentario != null && comentario.length() > 500) {
-            throw new RegraNegocioException("O comentário pode ter no máximo 500 caracteres.");
-        }
+        if (nota == null || nota < 1 || nota > 10) throw new RegraNegocioException("A nota deve estar entre 1 e 10.");
+        if (comentario != null && comentario.length() > 500) throw new RegraNegocioException("O comentário pode ter no máximo 500 caracteres.");
         Avaliacao avaliacao = new Avaliacao();
         avaliacao.setPedido(pedido);
         avaliacao.setNota(nota);

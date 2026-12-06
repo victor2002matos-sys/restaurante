@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Novo pedido')}"></head>
+<html th:lang="${#locale.language + '-' + #locale.country}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{pedidos.novo.titulo})}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: nav}"></nav>
 <main class="container">
-    <h1 class="h3 mb-3">Novo pedido</h1>
+    <h1 class="h3 mb-3 font-serif" style="color:var(--oh-green)" th:text="#{pedidos.novo.titulo}">Novo pedido</h1>
     <div th:replace="~{fragments/layout :: alertas}"></div>
     <form th:action="@{/pedidos}" th:object="${form}" method="post">
         <div class="row g-4">
@@ -12,26 +12,31 @@
                 <div class="card card-body mb-3">
                     <div class="row g-3">
                         <div class="col-md-5">
-                            <label class="form-label">Mesa *</label>
+                            <label class="form-label" th:text="#{pedidos.novo.mesa}">Mesa *</label>
                             <select class="form-select" th:field="*{mesaNumero}" required>
-                                <option value="">Selecione...</option>
+                                <option value="" th:text="#{pedidos.novo.selecione}">Selecione...</option>
                                 <option th:each="m : ${mesas}" th:value="${m.numero}"
                                         th:disabled="${ocupadas.contains(m.numero)}"
                                         th:text="'Mesa ' + ${m.numero} + (${ocupadas.contains(m.numero)} ? ' (ocupada)' : '')"></option>
                             </select>
                         </div>
+                        <div class="col-12">
+                            <label class="form-label" for="nomeCliente" th:text="#{pedidos.novo.nome_cliente}">Nome do cliente (opcional)</label>
+                            <input class="form-control" type="text" th:field="*{nomeCliente}" maxlength="120"
+                                   th:placeholder="#{pedidos.novo.nome_cliente.placeholder}" autocomplete="off">
+                        </div>
                     </div>
                 </div>
-                <div th:if="${#maps.isEmpty(pratosPorCategoria)}" class="text-muted">Nenhum prato disponível no momento.</div>
+                <div th:if="${#maps.isEmpty(pratosPorCategoria)}" class="text-muted" th:text="#{cardapio.sem_resultados}">Nenhum prato disponível no momento.</div>
                 <div class="card mb-3" th:each="cat : ${pratosPorCategoria}">
                     <div class="card-header fw-semibold" th:text="${cat.key}">Categoria</div>
                     <table class="table mb-0 align-middle">
-                        <thead><tr><th>Item</th><th class="text-end">Preço</th><th style="width: 110px">Qtd.</th></tr></thead>
+                        <thead><tr><th th:text="#{pedidos.novo.item}">Item</th><th class="text-end" th:text="#{pedidos.novo.preco}">Preço</th><th style="width: 110px" th:text="#{pedidos.novo.quantidade}">Qtd.</th></tr></thead>
                         <tbody>
                         <tr th:each="prato : ${cat.value}">
                             <td>
                                 <span th:text="${prato.nome}"></span>
-                                <span th:if="${precos[prato.id].compareTo(prato.preco) < 0}" class="badge border text-dark ms-1">Promoção</span>
+                                <span th:if="${precos[prato.id].compareTo(prato.preco) < 0}" class="badge border text-dark ms-1" th:text="#{pedidos.promocao}">Promoção</span>
                                 <div class="small text-muted" th:text="${prato.descricao}"></div>
                             </td>
                             <td class="text-end text-nowrap" th:text="${'R$ ' + #numbers.formatDecimal(precos[prato.id], 1, 'POINT', 2, 'COMMA')}"></td>
@@ -48,20 +53,20 @@
             </div>
             <div class="col-lg-4">
                 <div class="card card-body position-sticky" style="top: 1rem">
-                    <h2 class="h5">Resumo</h2>
-                    <ul id="resumo" class="list-unstyled small mb-2"><li class="text-muted">Nenhum prato adicionado.</li></ul>
+                    <h2 class="h5" th:text="#{pedidos.novo.resumo}">Resumo</h2>
+                    <ul id="resumo" class="list-unstyled small mb-2"><li class="text-muted" th:text="#{pedidos.novo.nenhum_prato}">Nenhum prato adicionado.</li></ul>
                     <div class="d-flex justify-content-between fw-bold fs-5 border-top pt-2">
-                        <span>Total</span><span id="total">R$ 0,00</span>
+                        <span th:text="#{pedidos.novo.total}">Total</span><span id="total">R$ 0,00</span>
                     </div>
-                    <button class="btn btn-dark mt-3">Confirmar pedido</button>
-                    <a th:href="@{/pedidos}" class="btn btn-outline-secondary mt-2">Cancelar</a>
+                    <button class="btn btn-dark mt-3" th:text="#{pedidos.novo.confirmar}">Confirmar pedido</button>
+                    <a th:href="@{/pedidos}" class="btn btn-outline-secondary mt-2" th:text="#{pedidos.novo.cancelar}">Cancelar</a>
                 </div>
             </div>
         </div>
     </form>
 </main>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
-<script>
+<script th:inline="javascript">
     // UC-1, passo 6: calcula os valores e mostra o resumo enquanto o garçom escolhe os pratos
     const brl = v => 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
     function atualizar() {
@@ -75,7 +80,7 @@
                 linhas.push(`<li class="d-flex justify-content-between"><span>${q}x ${input.dataset.nome}</span><span>${brl(sub)}</span></li>`);
             }
         });
-        resumo.innerHTML = linhas.length ? linhas.join('') : '<li class="text-muted">Nenhum prato adicionado.</li>';
+        resumo.innerHTML = linhas.length ? linhas.join('') : '<li class="text-muted" th:text="#{pedidos.novo.nenhum_prato}">Nenhum prato adicionado.</li>';
         document.getElementById('total').textContent = brl(total);
     }
     document.querySelectorAll('.qtd').forEach(i => i.addEventListener('input', atualizar));

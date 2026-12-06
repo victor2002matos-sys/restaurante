@@ -103,7 +103,7 @@ public class PedidoController {
         List<Mesa> mesas = mesaRepository.findAllByOrderByNumeroAsc();
         Set<Integer> ocupadas = mesas.stream().filter(pedidoService::mesaOcupada)
                 .map(Mesa::getNumero).collect(Collectors.toSet());
-        List<Prato> pratos = pratoRepository.findByDisponivelTrueOrderByCategoriaAscNomeAsc();
+        List<Prato> pratos = pratoRepository.findByDisponivelTrueAndPrecoPendenteFalseOrderByCategoriaAscNomeAsc();
         model.addAttribute("form", form);
         model.addAttribute("mesas", mesas);
         model.addAttribute("ocupadas", ocupadas);

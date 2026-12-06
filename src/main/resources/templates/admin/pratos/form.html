@@ -1,60 +1,52 @@
 <!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Prato')}"></head>
+<html th:lang="${#locale.language + '-' + #locale.country}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{admin.pratos.titulo})}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: nav}"></nav>
-<main class="container" style="max-width: 820px">
-    <h1 class="h3 mb-3" th:text="${prato.id == null} ? 'Novo prato' : 'Editar prato'"></h1>
-    <form th:action="@{/admin/pratos}" th:object="${prato}" method="post" class="card card-body">
+<main class="container py-4" style="max-width:900px">
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+    <h1 class="h3 mb-4 font-serif" style="color:var(--oh-green)" th:text="${prato.id == null} ? #{admin.pratos.novo} : #{admin.pratos.editar}">Prato</h1>
+    <form th:action="@{/admin/pratos}" th:object="${prato}" method="post" class="card p-3 p-lg-4">
         <input type="hidden" th:field="*{id}">
         <div class="row g-3">
-            <div class="col-md-8">
-                <label class="form-label">Nome *</label>
-                <input class="form-control" th:field="*{nome}" th:errorclass="is-invalid">
-                <div class="invalid-feedback" th:errors="*{nome}"></div>
-            </div>
+            <div class="col-md-8"><label class="form-label" th:text="#{admin.pratos.nome} + ' *'">Nome *</label><input class="form-control" th:field="*{nome}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{nome}"></div></div>
             <div class="col-md-4">
-                <label class="form-label">Preço (R$) *</label>
-                <input class="form-control" th:field="*{preco}" th:errorclass="is-invalid" placeholder="0.00" inputmode="decimal">
-                <div class="invalid-feedback">Informe um preço válido maior que zero, usando ponto como separador (ex.: 32.90).</div>
+                <label class="form-label" th:text="#{admin.pratos.preco} + ' (R$)'">Preço</label>
+                <input id="preco" class="form-control" th:field="*{preco}" th:errorclass="is-invalid" placeholder="0.00" inputmode="decimal">
+                <div class="invalid-feedback" th:text="#{admin.pratos.preco_invalido}">Informe um preço válido.</div>
+                <div class="small text-danger" th:if="${#fields.hasErrors('precoConsistente')}" th:errors="*{precoConsistente}"></div>
+                <div class="form-check mt-2"><input class="form-check-input" type="checkbox" th:field="*{precoPendente}" id="precoPendente"><label class="form-check-label small" for="precoPendente" th:text="#{admin.pratos.preco_pendente}">Preço ainda não definido</label></div>
+                <div class="form-text" th:text="#{admin.pratos.preco_pendente.ajuda}">O item aparece no cardápio, mas não entra em pedidos até receber preço.</div>
             </div>
-            <div class="col-md-6">
-                <label class="form-label">Categoria *</label>
-                <input class="form-control" th:field="*{categoria}" list="categorias" th:errorclass="is-invalid">
-                <datalist id="categorias"><option th:each="c : ${categorias}" th:value="${c}"></option></datalist>
-                <div class="invalid-feedback" th:errors="*{categoria}"></div>
-            </div>
-            <div class="col-md-6 d-flex align-items-end">
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" th:field="*{disponivel}">
-                    <label class="form-check-label" th:for="${#ids.prev('disponivel')}">Disponível no cardápio</label>
-                </div>
-            </div>
+            <div class="col-md-6"><label class="form-label" th:text="#{admin.pratos.categoria} + ' *'">Categoria *</label><input class="form-control" th:field="*{categoria}" list="categorias" th:errorclass="is-invalid"><datalist id="categorias"><option th:each="c : ${categorias}" th:value="${c}"></option></datalist><div class="invalid-feedback" th:errors="*{categoria}"></div></div>
+            <div class="col-md-6 d-flex align-items-end"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" th:field="*{disponivel}"><label class="form-check-label" th:for="${#ids.prev('disponivel')}" th:text="#{admin.pratos.disponivel}">Disponível no cardápio</label></div></div>
+            <div class="col-12"><label class="form-label" th:text="#{admin.pratos.descricao}">Descrição</label><textarea class="form-control" th:field="*{descricao}" rows="2"></textarea></div>
+            <div class="col-md-6"><label class="form-label" th:text="#{admin.pratos.imagem}">Caminho da imagem (opcional)</label><input class="form-control" th:field="*{fotoUrl}" th:placeholder="#{admin.pratos.imagem.placeholder}" maxlength="300"><div class="form-text" th:text="#{admin.pratos.imagem.ajuda}">Use um arquivo local em static/images.</div></div>
+            <div class="col-md-6"><label class="form-label" th:text="#{admin.pratos.risco}">Risco de contaminação cruzada</label><select class="form-select" th:field="*{riscoContaminacaoCruzada}"><option value="" th:text="#{admin.pratos.risco.desconhecido}">Não informado</option><option value="true" th:text="#{admin.pratos.risco.sim}">Sim, existe risco</option><option value="false" th:text="#{admin.pratos.risco.nao}">Não há risco (confirmado pela cozinha)</option></select><div class="form-text" th:text="#{admin.pratos.risco.ajuda}">O prato não será anunciado como livre de alergênicos enquanto não houver confirmação.</div></div>
             <div class="col-12">
-                <label class="form-label">Descrição</label>
-                <textarea class="form-control" th:field="*{descricao}" rows="2"></textarea>
+                <div class="form-check"><input class="form-check-input" type="checkbox" th:field="*{composicaoCompleta}" id="composicaoCompleta"><label class="form-check-label" for="composicaoCompleta" th:text="#{admin.pratos.composicao_completa}">Ficha de ingredientes completa</label></div>
+                <div class="form-text" th:text="#{admin.pratos.composicao_completa.ajuda}">Marque somente após conferir todos os ingredientes e componentes da receita.</div>
             </div>
-            <div class="col-12">
-                <label class="form-label">Ingredientes</label>
-                <div class="border rounded p-2 bg-white" style="max-height: 220px; overflow-y: auto">
-                    <div class="row">
-                        <div class="col-6 col-md-4" th:each="ing : ${ingredientes}">
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" th:field="*{ingredientes}" th:value="${ing.id}">
-                                <label class="form-check-label" th:for="${#ids.prev('ingredientes')}" th:text="${ing.nome}"></label>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="form-text">Ingrediente que não está na lista? <a th:href="@{/admin/ingredientes}">Cadastre aqui</a>.</div>
-            </div>
+            <div class="col-12"><label class="form-label" th:text="#{admin.pratos.observacoes}">Observações sobre alergênicos</label><textarea class="form-control" th:field="*{observacaoAlergenicos}" rows="2" maxlength="500" th:placeholder="#{admin.pratos.observacoes.placeholder}"></textarea></div>
+            <div class="col-12"><label class="form-label" th:text="#{admin.pratos.ingredientes}">Ingredientes</label><div class="border rounded p-3 bg-white" style="max-height:240px;overflow-y:auto"><div class="row g-2"><div class="col-6 col-md-4" th:each="ing : ${ingredientes}"><div class="form-check"><input class="form-check-input" type="checkbox" th:field="*{ingredientes}" th:value="${ing.id}"><label class="form-check-label" th:for="${#ids.prev('ingredientes')}" th:text="${ing.nome}"></label></div></div></div></div><div class="form-text"><span th:text="#{admin.pratos.ingrediente.nao_encontrado}">Ingrediente que não está na lista?</span> <a th:href="@{/admin/ingredientes}" th:text="#{admin.pratos.ingrediente.cadastrar}">Cadastre aqui</a>.</div></div>
         </div>
-        <div class="mt-4 d-flex gap-2">
-            <button class="btn btn-dark">Salvar</button>
-            <a th:href="@{/admin/pratos}" class="btn btn-outline-secondary">Cancelar</a>
-        </div>
+        <div class="d-flex flex-wrap gap-2 mt-4"><button class="btn btn-success" th:text="#{admin.pratos.salvar}">Salvar</button><a th:href="@{/admin/pratos}" class="btn btn-outline-secondary" th:text="#{admin.pratos.cancelar}">Cancelar</a></div>
     </form>
 </main>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    (() => {
+        const pendente = document.getElementById('precoPendente');
+        const preco = document.getElementById('preco');
+        if (!pendente || !preco) return;
+        const sincronizar = () => {
+            preco.disabled = pendente.checked;
+            preco.required = !pendente.checked;
+            if (pendente.checked) preco.value = '';
+        };
+        pendente.addEventListener('change', sincronizar);
+        sincronizar();
+    })();
+</script>
 </body>
 </html>

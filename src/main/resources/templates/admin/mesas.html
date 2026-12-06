@@ -1,25 +1,25 @@
 <!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Mesas')}"></head>
+<html th:lang="${#locale.language + '-' + #locale.country}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{admin.mesas.titulo})}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: nav}"></nav>
 <main class="container">
-    <h1 class="h3 mb-3">Mesas</h1>
+    <h1 class="h3 mb-3 font-serif" style="color:var(--oh-green)" th:text="#{admin.mesas.titulo}">Mesas</h1>
     <div th:replace="~{fragments/layout :: alertas}"></div>
     <form th:action="@{/admin/mesas}" method="post" class="row g-2 mb-4" style="max-width: 560px">
-        <div class="col"><input class="form-control" type="number" min="1" name="numero" placeholder="Número" required></div>
-        <div class="col"><input class="form-control" type="number" min="1" name="capacidade" placeholder="Lugares"></div>
-        <div class="col-auto"><button class="btn btn-dark">Adicionar mesa</button></div>
+        <div class="col"><input class="form-control" type="number" min="1" name="numero" th:placeholder="#{admin.mesas.numero}" required></div>
+        <div class="col"><input class="form-control" type="number" min="1" name="capacidade" th:placeholder="#{admin.mesas.lugares}"></div>
+        <div class="col-auto"><button class="btn btn-dark" th:text="#{admin.mesas.adicionar}">Adicionar mesa</button></div>
     </form>
     <div class="d-flex flex-wrap gap-3">
         <div th:each="m : ${mesas}" class="text-center">
             <div class="mesa" th:classappend="${ocupadas.contains(m.numero)} ? 'ocupada' : 'livre'">
                 <div class="fs-4" th:text="${m.numero}"></div>
-                <div class="small" th:text="${ocupadas.contains(m.numero)} ? 'Ocupada' : 'Livre'"></div>
+                <div class="small" th:text="${ocupadas.contains(m.numero)} ? #{admin.mesas.ocupada} : #{admin.mesas.livre}"></div>
             </div>
-            <div class="small text-muted" th:if="${m.capacidade}" th:text="${m.capacidade} + ' lugares'"></div>
-            <form th:action="@{/admin/mesas/{n}/excluir(n=${m.numero})}" method="post" onsubmit="return confirm('Excluir esta mesa?')">
-                <button class="btn btn-link btn-sm p-0">excluir</button>
+            <div class="small text-muted" th:if="${m.capacidade}" th:text="${m.capacidade} + ' ' + #{admin.mesas.lugares}"></div>
+            <form th:action="@{/admin/mesas/{n}/excluir(n=${m.numero})}" method="post" th:attr="onsubmit=|return confirm('#{admin.mesas.confirmar_excluir}')|">
+                <button class="btn btn-link btn-sm p-0" th:text="#{admin.mesas.excluir}">Excluir</button>
             </form>
         </div>
     </div>

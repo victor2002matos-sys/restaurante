@@ -1,5 +1,8 @@
 package br.com.restaurante.config;
 
+import br.com.restaurante.domain.Cliente;
+import br.com.restaurante.domain.Funcionario;
+import br.com.restaurante.repository.ClienteRepository;
 import br.com.restaurante.repository.FuncionarioRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -11,44 +14,53 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
-/**
- * Controle de acesso por perfil (RNF002). Funcionários entram com CPF e senha;
- * cardápio e avaliação são públicos para os clientes.
- */
+/** Controle de acesso por perfil (RNF002). */
 @Configuration
 public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/cardapio", "/avaliacao/**", "/login", "/css/**", "/webjars/**", "/error").permitAll()
+        http.authorizeHttpRequests(auth -> auth
+                .requestMatchers("/", "/cardapio", "/login", "/css/**", "/js/**", "/images/**",
+                        "/webjars/**", "/error", "/error/**", "/clientes/cadastro", "/clientes/cadastro/**",
+                        "/recuperacao", "/recuperacao/**", "/avaliacao", "/avaliacao/**", "/favicon.ico").permitAll()
                 .requestMatchers("/admin/**").hasRole("GERENTE")
                 .requestMatchers("/cozinha/**").hasAnyRole("COZINHEIRO", "GERENTE")
-                .requestMatchers("/pedidos/**", "/clientes/**").hasAnyRole("GARCOM", "GERENTE")
+                .requestMatchers("/pedidos/**").hasAnyRole("GARCOM", "GERENTE")
+                .requestMatchers("/clientes/perfil", "/clientes/perfil/**").hasRole("CLIENTE")
+                .requestMatchers("/clientes", "/clientes/", "/clientes/novo", "/clientes/*/editar", "/clientes/*/excluir")
+                    .hasAnyRole("GARCOM", "GERENTE")
+                .requestMatchers("/painel/gerente/**").hasRole("GERENTE")
+                .requestMatchers("/painel/garcom/**").hasAnyRole("GARCOM", "GERENTE")
+                .requestMatchers("/painel").authenticated()
                 .anyRequest().authenticated())
-            .formLogin(form -> form
-                .loginPage("/login")
-                .usernameParameter("cpf")
-                .passwordParameter("senha")
-                .defaultSuccessUrl("/painel", true)
-                .permitAll())
-            .logout(logout -> logout.logoutSuccessUrl("/?saiu").permitAll());
+            .formLogin(form -> form.loginPage("/login")
+                    .usernameParameter("cpf").passwordParameter("senha")
+                    .defaultSuccessUrl("/painel", true).permitAll())
+            .logout(logout -> logout.logoutSuccessUrl("/?saiu").permitAll())
+            .exceptionHandling(ex -> ex.accessDeniedPage("/error/403"));
         return http.build();
     }
 
     @Bean
-    public UserDetailsService userDetailsService(FuncionarioRepository funcionarioRepository) {
-        return cpf -> funcionarioRepository.findById(cpf.replaceAll("\\D", ""))
-                .map(f -> User.withUsername(f.getCpf())
-                        .password(f.getSenha())
-                        .roles(f.getFuncao().name())
-                        .build())
-                .orElseThrow(() -> new UsernameNotFoundException("CPF não cadastrado"));
+    public UserDetailsService userDetailsService(FuncionarioRepository funcionarioRepository,
+                                                  ClienteRepository clienteRepository) {
+        return cpf -> {
+            String cpfLimpo = cpf.replaceAll("\\D", "");
+            var funcionarioOpt = funcionarioRepository.findById(cpfLimpo);
+            if (funcionarioOpt.isPresent()) {
+                Funcionario f = funcionarioOpt.get();
+                return User.withUsername(f.getCpf()).password(f.getSenha()).roles(f.getFuncao().name()).build();
+            }
+            var clienteOpt = clienteRepository.findById(cpfLimpo);
+            if (clienteOpt.isPresent()) {
+                Cliente c = clienteOpt.get();
+                return User.withUsername(c.getCpf()).password(c.getSenha()).roles("CLIENTE").build();
+            }
+            throw new UsernameNotFoundException("CPF não cadastrado");
+        };
     }
 
     @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
+    public PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
 }

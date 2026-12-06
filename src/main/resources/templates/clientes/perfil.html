@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language + '-' + #locale.country}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(#{perfil.titulo})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="container" style="max-width: 720px">
+    <div class="card border-0 shadow-sm mt-5">
+        <div class="card-body p-4">
+            <h1 class="h4 fw-bold mb-3" style="color: #233D32" th:text="#{perfil.titulo}">Título</h1>
+
+            <!-- Dados Pessoais -->
+            <form th:action="@{/clientes/perfil}" th:object="${cliente}" method="post" class="mb-5">
+                <h5 class="fw-bold mb-3" style="color: #233D32;" th:text="#{perfil.dados_pessoais}">Dados pessoais</h5>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label" th:text="#{clientes.cpf}">CPF</label>
+                        <input class="form-control" th:value="*{cpf}" readonly>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label" th:text="#{clientes.nome}">Nome</label>
+                        <input class="form-control" th:field="*{nome}" th:errorclass="is-invalid" required>
+                        <div class="invalid-feedback" th:errors="*{nome}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" th:text="#{clientes.telefone}">Telefone</label>
+                        <input class="form-control" th:field="*{telefone}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" th:text="#{clientes.email}">E-mail para recuperação</label>
+                        <input class="form-control" type="email" th:field="*{email}" autocomplete="email">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" th:text="#{clientes.mesa_preferida}">Mesa preferida</label>
+                        <input class="form-control" type="number" min="1" max="12" th:field="*{mesaPreferida}">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" th:text="#{clientes.alergias}">Alergias</label>
+                        <input class="form-control" th:field="*{alergias}" placeholder="Ex.: amendoim, lactose">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" th:text="#{clientes.preferencias}">Preferências</label>
+                        <textarea class="form-control" th:field="*{preferencias}" rows="2" placeholder="Ex.: mesa perto da janela"></textarea>
+                    </div>
+                </div>
+
+                <!-- Preferências Alimentares -->
+                <hr class="my-3">
+                <h5 class="fw-bold" style="color: #233D32" th:text="#{perfil.preferencias_alimentares}">Preferências alimentares</h5>
+                <p class="text-muted small mb-3" th:text="#{clientes.cadastro.restricoes}">Essas preferências são usadas para filtrar automaticamente o cardápio.</p>
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" th:field="*{aplicarPreferenciasAutomaticamente}" id="aplicarPreferenciasAutomaticamente">
+                    <label class="form-check-label" for="aplicarPreferenciasAutomaticamente" th:text="#{perfil.aplicar_automaticamente}">Aplicar automaticamente ao abrir o cardápio</label>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" th:field="*{vegano}" id="veganoPerfil">
+                            <label class="form-check-label" for="veganoPerfil" th:text="#{perfil.vegano}">Vegano</label>
+                        </div>
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" th:field="*{vegetariano}" id="vegetarianoPerfil">
+                            <label class="form-check-label" for="vegetarianoPerfil" th:text="#{perfil.vegetariano}">Vegetariano</label>
+                        </div>
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" th:field="*{celiaco}" id="celiacoPerfil">
+                            <label class="form-check-label" for="celiacoPerfil" th:text="#{perfil.celiaco}">Celíaco</label>
+                        </div>
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" th:field="*{intoleranteLactose}" id="intoleranteLactosePerfil">
+                            <label class="form-check-label" for="intoleranteLactosePerfil" th:text="#{perfil.intolerante_lactose}">Intolerante à lactose</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" th:text="#{perfil.outras_restricoes}">Outras restrições</label>
+                        <textarea class="form-control" th:field="*{outrasRestricoes}" rows="4" placeholder="Outras restrições ou observações alimentares..."></textarea>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-grid">
+                    <button class="btn btn-success" type="submit" th:text="#{perfil.salvar}">Salvar</button>
+                </div>
+            </form>
+
+            <!-- Alterar Senha -->
+            <hr class="my-4">
+            <form th:action="@{/clientes/perfil/senha}" method="post" class="needs-validation" novalidate>
+                <h5 class="fw-bold mb-3" style="color: #233D32;" th:text="#{perfil.alterar_senha}">Alterar senha</h5>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label" th:text="#{perfil.senha_atual}">Senha atual</label>
+                        <input type="password" class="form-control" name="senhaAtual" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" th:text="#{perfil.nova_senha}">Nova senha</label>
+                        <input type="password" class="form-control" name="novaSenha" required minlength="6">
+                        <div class="form-text" th:text="#{clientes.senha.minimo}">Mínimo 6 caracteres</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" th:text="#{perfil.confirmar_senha}">Confirmar senha</label>
+                        <input type="password" class="form-control" name="confirmarSenha" required minlength="6">
+                    </div>
+                </div>
+                <div class="mt-3 d-grid">
+                    <button class="btn btn-outline-primary" type="submit" th:text="#{perfil.alterar}">Alterar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:inline="javascript">
+    // Validação de confirmação de senha
+    document.querySelector('form[action*="/senha"]').addEventListener('submit', function(e) {
+        const nova = this.querySelector('[name="novaSenha"]').value;
+        const confirmar = this.querySelector('[name="confirmarSenha"]').value;
+        if (nova !== confirmar) {
+            e.preventDefault();
+            var erroMsg = [[#{perfil.erro.senhas_diferentes}]];
+            alert(erroMsg);
+        }
+    });
+</script>
+</body>
+</html>

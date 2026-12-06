@@ -9,7 +9,62 @@ Aplicação web em **Java 21 + Spring Boot 4.1**, gerada pelo [Spring Initializr
 | Persistência | `src/main/java/br/com/restaurante/repository` | Spring Data JPA + **PostgreSQL** |
 | Regras de negócio | `src/main/java/br/com/restaurante/service` | Spring `@Service` |
 | Controller | `src/main/java/br/com/restaurante/controller` | Spring MVC `@Controller` |
-| View | `src/main/resources/templates` | Thymeleaf + Bootstrap, visual neutro |
+| View | `src/main/resources/templates` | Thymeleaf + Bootstrap, identidade visual própria em verde-floresta, creme e dourado |
+
+
+
+## Versão V4 — execução rápida
+
+Projeto completo para demonstração acadêmica, com código-fonte, Maven Wrapper, configuração PostgreSQL, imagens, dados iniciais e testes. A carga inicial prevê até 47 itens de cardápio (45 + 2 bebidas).
+
+Com Java 21 e Docker Desktop instalados, abra o terminal **na raiz deste projeto** (onde está `pom.xml`) e execute no Windows:
+
+```cmd
+docker compose up -d
+.\mvnw.cmd clean spring-boot:run
+```
+
+Abra <http://localhost:8081>. Para desligar o servidor use Ctrl+C. No Linux/macOS, use `bash mvnw clean spring-boot:run`. Para outra porta, configure `SERVER_PORT`.
+
+A V4 inclui o nome opcional do cliente nos pedidos, contraste nos status, foto JPEG local do Copão da Morena e remoção apenas visual do aviso vermelho de alergênicos. A lógica de classificação continua no backend.
+
+**Segurança:** as credenciais deste repositório são exclusivamente de demonstração local. Não publique senhas reais, arquivos `.env`, nem cópias do banco. Não exponha o protótipo à internet com as contas de demonstração. Fotografias remotas dependem da internet; confirme direitos de uso das imagens antes de publicar o repositório publicamente.
+
+## Revisão técnica e classificações alimentares
+
+Esta versão inclui uma revisão do cardápio, da classificação de ingredientes, das permissões e da interface.
+
+### Como os filtros alimentares funcionam
+
+- O catálogo de demonstração parte dos 12 pratos originais e recebe até 33 pratos complementares na primeira inicialização desta versão (45 pratos no total quando o banco tinha apenas os dados iniciais). A carga é versionada e idempotente: não duplica pratos e não apaga cadastros existentes.
+- O cardápio público apresenta quatro filtros: vegano, vegetariano, sem glúten e sem lactose. As demais classificações permanecem no backend.
+- A pesquisa considera nome e descrição. A exclusão de ingredientes permanece no backend, mas não é exibida na interface pública atual.
+- Os filtros são cumulativos (lógica AND).
+- Ingredientes usam três estados: contém, não contém (confirmado) e desconhecido. Desconhecido nunca é interpretado como ausência.
+- Os filtros de glúten e lactose consideram a composição cadastrada; a classificação confirmada exige também ausência de risco de contaminação cruzada. Não constituem garantia clínica.
+- Pratos sem ingredientes ou com dados incompletos não recebem selos de segurança alimentar.
+
+### Primeira inicialização após atualizar esta versão
+
+Na primeira inicialização no PostgreSQL, uma migração automática e versionada converte os antigos valores `false` dos campos alimentares para `NULL` (desconhecido), pois o sistema antigo preenchia `false` por padrão sem comprovar a composição. Valores `true` são preservados. A mesma migração converte senhas antigas de clientes/funcionários que ainda estejam em texto puro para BCrypt, mantendo os hashes já existentes. A migração não apaga pratos, pedidos, clientes ou funcionários e só é executada uma vez.
+
+**Recomendação:** faça uma cópia de segurança do banco antes de substituir a versão. A carga complementar preenche classificações ausentes somente para ingredientes simples com composição conhecida; valores já preenchidos pelo gerente são preservados. Ingredientes compostos ou de composição variável continuam como desconhecidos até revisão por ficha técnica/fornecedor. Depois, entre como gerente em **Administração → Ingredientes** e revise os itens pendentes. Em **Administração → Pratos**, informe se existe risco de contaminação cruzada. A lista administrativa mostra o estado da revisão. A classificação de segurança confirmada exige composição e risco conhecidos; os filtros por receita não garantem ausência de contaminação cruzada.
+
+### Imagens dos pratos
+
+A imagem principal da página inicial é local (`src/main/resources/static/images/hero-ohmelete.png`). Pratos sem fotografia cadastrada usam `prato-placeholder.svg`. No formulário de prato, o campo de imagem aceita caminho local dentro de `static/images`, por exemplo `/images/pratos/carbonara.jpg`.
+
+### Preferências do cliente
+
+No perfil do cliente existe a opção **Aplicar minhas preferências automaticamente ao abrir o cardápio**. Quando ativada, as preferências vegana, vegetariana, celíaca e intolerância à lactose são aplicadas ao abrir o cardápio. Ao enviar o formulário de filtros, o cliente pode desmarcá-las temporariamente; as preferências salvas no perfil não são apagadas.
+
+### Recuperação de senha por e-mail
+
+O telefone não é mais usado como endereço de e-mail. Clientes e funcionários podem cadastrar um e-mail próprio. Para enviar mensagens de verdade, configure as variáveis de ambiente `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASS`, `MAIL_AUTH`, `MAIL_STARTTLS` e `APP_BASE_URL`. Sem SMTP configurado e sem e-mail cadastrado, o sistema não consegue entregar o link de redefinição.
+
+### Limite desta entrega
+
+Esta atualização foi feita por revisão estática dos arquivos. Não iniciei o servidor, não executei testes automatizados nem validei a interface em navegador. Faça backup do banco e realize a validação manual antes de usar o sistema com dados reais. As classificações alimentares precisam ser conferidas pelo restaurante; não use o protótipo como garantia clínica de ausência de alergênicos.
 
 ## Passo a passo para rodar (iniciantes)
 
@@ -40,14 +95,7 @@ O PostgreSQL fica instalado como um serviço do Windows e liga sozinho junto com
 
 ### 3. Baixe o projeto
 
-**Sem Git:** nesta página, clique no botão verde **Code → Download ZIP** e descompacte o arquivo numa pasta.
-
-**Com Git:**
-
-```bash
-git clone https://github.com/victor2002matos-sys/restaurante.git
-cd restaurante
-```
+**Para esta entrega:** descompacte o ZIP atualizado em uma pasta própria. Não é necessário publicar no GitHub para executar localmente. Se você já tem uma cópia anterior, mantenha-a como backup e use a pasta atualizada completa.
 
 ### 4. Crie o banco do sistema (só na primeira vez)
 
@@ -83,14 +131,13 @@ Na **primeira vez** demora alguns minutos, porque ele baixa as bibliotecas. Nas 
 
 ### 6. Use o sistema
 
-Abra http://localhost:8080 (se o navegador não abrir sozinho).
+Abra http://localhost:8081 (se o navegador não abrir sozinho).
 
 - **Cardápio** e **Avaliar** são públicos.
 - Para a área interna, clique em **Área do funcionário** e entre com o CPF `11111111111` e a senha `123456` (perfil Gerente). Os outros usuários estão na tabela abaixo.
 
 Tudo o que você cadastrar fica gravado no PostgreSQL e continua lá quando o sistema é desligado e ligado de novo.
-Os dados de exemplo só são inseridos quando o banco está vazio. Para voltar ao estado inicial, apague e recrie o banco
-(no pgAdmin: botão direito no banco `restaurante` → **Delete**, e rode o `criar-banco.bat` de novo).
+Os dados iniciais são inseridos quando o banco está vazio; migrações versionadas podem complementar o catálogo. Não apague o banco existente para testar uma instalação nova.
 
 Para ver as tabelas e os dados, use o pgAdmin: **Servers → PostgreSQL → Databases → restaurante → Schemas → public → Tables**.
 
@@ -105,8 +152,8 @@ Para ver as tabelas e os dados, use o pgAdmin: **Servers → PostgreSQL → Data
 | `java` não é reconhecido / `JAVA_HOME not found` | O Java não está instalado ou o `JAVA_HOME` não foi configurado. Reinstale o Java marcando **Set JAVA_HOME variable** e abra um terminal novo. |
 | Erro `PKIX path building failed` ao baixar | Um antivírus (por exemplo o Avast) está inspecionando HTTPS. O `iniciar.bat` já contorna isso. No terminal do Windows, rode antes `$env:MAVEN_OPTS='-Djavax.net.ssl.trustStoreType=Windows-ROOT'`. |
 | `Invalid argument: connect` ao iniciar | Problema de socket local em alguns Windows. O `iniciar.bat` já contorna isso. No terminal, rode `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.jvmArguments=-Djdk.net.unixdomain.tmpdir=target/uds"` depois de criar a pasta `target\uds`. |
-| `Port 8080 was already in use` | O sistema já está ligado em outra janela. Use essa, ou feche-a e ligue de novo. |
-| `localhost:8080` não abre em outro computador | Normal: `localhost` é sempre o próprio computador. O sistema precisa estar ligado na máquina onde você abre o navegador. |
+| `Port 8081 was already in use` | O sistema já está ligado em outra janela. Use essa, ou feche-a e ligue de novo. |
+| `localhost:8081` não abre em outro computador | Normal: `localhost` é sempre o próprio computador. O sistema precisa estar ligado na máquina onde você abre o navegador. |
 
 ### Abrindo no VS Code (opcional)
 
@@ -155,14 +202,14 @@ O pedido **#2** está finalizado e ainda sem avaliação, bom para testar o UC-3
 
 Regras de negócio:
 
-- **RN001** (alterada) o pedido não pede cliente nem CPF; basta mesa e pratos
+- **RN001** (alterada) o pedido não exige cliente cadastrado nem CPF; pode receber um nome opcional, além de mesa e pratos
 - **RN002** pedido sempre ligado a mesa e funcionário (colunas `NOT NULL`)
 - **RN003** prato exige nome e preço (`@NotBlank`, `@NotNull`)
 - **RN004** nota entre 1 e 10 (`CHECK` na tabela `avaliacao` + `AvaliacaoService`)
 
 Casos de uso:
 
-- **UC-1 Registrar Pedido**: sem cliente nem CPF; mesa ocupada fica bloqueada; o resumo e o total são calculados na tela; o pedido nasce "Aguardando preparo" e ligado ao funcionário logado.
+- **UC-1 Registrar Pedido**: nome do cliente opcional, sem exigir cadastro nem CPF; mesa ocupada fica bloqueada; o resumo e o total são calculados na tela; o pedido nasce "Aguardando preparo" e ligado ao funcionário logado.
 - **UC-2 Cadastrar Prato**: preço inválido e nome repetido mostram erro e voltam ao formulário.
 - **UC-3 Avaliar Atendimento**: o cliente informa só o número do pedido, sem CPF; só pedidos finalizados podem ser avaliados, uma vez cada.
 
@@ -190,3 +237,14 @@ Casos de uso:
 ## Equipe
 
 Tiago Longo, Heloiza Ruiz, Henrique Menegatti, Victor Shiguemoto.
+
+
+## Atualização de filtros, bebidas e fotografias
+
+- Os filtros manuais de glúten/lactose consultam fichas de receita marcadas como completas e exigem que todos os ingredientes tenham `false` explícito para o alergênico. A interface informa que isso descreve a receita e não certifica ausência de contaminação cruzada.
+- Preferências automáticas de clientes celíacos/intolerantes mantêm o critério estrito: além da composição, a cozinha precisa confirmar `risco_contaminacao_cruzada = false`.
+- O painel de pratos permite marcar a ficha de ingredientes como completa e informar separadamente o risco de contaminação cruzada.
+- A migração `AtualizacaoCardapioFinalRunner` adiciona `Caipirinha da Loira` (R$ 18,00) e `Copão da Morena` (R$ 10,00) sem duplicar nomes ou recriar os 45 pratos anteriores.
+- Itens que ainda tenham preço pendente aparecem no cardápio, mas ficam fora do cadastro de pedidos e de promoções. A Caipirinha da Loira já está definida em R$ 18,00.
+- 24 fotografias reais com licença gratuita do Unsplash estão preparadas para associação por URL CDN estável na migração. Créditos e itens pendentes estão em `CATALOGO-IMAGENS.md`.
+- Para conferir os totais da instância PostgreSQL local, execute `banco/auditoria-filtros.sql`.

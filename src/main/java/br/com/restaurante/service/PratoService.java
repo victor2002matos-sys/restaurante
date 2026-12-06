@@ -29,6 +29,15 @@ public class PratoService {
             throw new RegraNegocioException("Já existe um prato chamado \"" + nome + "\". Use um nome diferente.");
         }
         prato.setNome(nome);
+        if (Boolean.TRUE.equals(prato.isPrecoPendente())) {
+            prato.setPreco(null);
+            prato.setPrecoPendente(true);
+        } else {
+            if (prato.getPreco() == null || prato.getPreco().signum() <= 0) {
+                throw new RegraNegocioException("Informe um preço maior que zero ou marque o preço como pendente.");
+            }
+            prato.setPrecoPendente(false);
+        }
         return pratoRepository.save(prato);
     }
 

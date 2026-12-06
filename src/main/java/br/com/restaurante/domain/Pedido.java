@@ -20,6 +20,10 @@ public class Pedido {
     @JoinColumn(name = "cliente_cpf")
     private Cliente cliente;
 
+    /** Nome opcional informado no balcão, sem exigir cadastro prévio de cliente. */
+    @Column(name = "nome_cliente", length = 120)
+    private String nomeCliente;
+
     @ManyToOne(optional = false)
     @JoinColumn(name = "mesa_numero", nullable = false)
     private Mesa mesa;
@@ -54,6 +58,8 @@ public class Pedido {
     public void setId(Long id) { this.id = id; }
     public Cliente getCliente() { return cliente; }
     public void setCliente(Cliente cliente) { this.cliente = cliente; }
+    public String getNomeCliente() { return nomeCliente; }
+    public void setNomeCliente(String nomeCliente) { this.nomeCliente = nomeCliente; }
     public Mesa getMesa() { return mesa; }
     public void setMesa(Mesa mesa) { this.mesa = mesa; }
     public Funcionario getFuncionario() { return funcionario; }

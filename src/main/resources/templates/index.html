@@ -1,38 +1,121 @@
 <!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{fragments/layout :: head('Início')}"></head>
+<html th:lang="${#locale.language + '-' + #locale.country}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{index.titulo})}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: nav}"></nav>
-<main class="container">
-    <div th:if="${param.saiu}" class="alert alert-light border">Você saiu do sistema.</div>
-    <section class="border rounded p-5 mb-4">
-        <h1 class="h2">OHMELETE</h1>
-        <p class="lead">Cozinha italiana com massas frescas. Consulte o cardápio, veja as promoções e avalie seu pedido.</p>
-        <a th:href="@{/cardapio}" class="btn btn-outline-secondary btn-lg me-2">Ver cardápio</a>
-        <a th:href="@{/avaliacao}" class="btn btn-outline-secondary btn-lg">Avaliar pedido</a>
+<main class="container py-4 py-lg-5">
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+    <div th:if="${param.saiu}" class="alert alert-info" role="status" th:text="#{index.saiu}">Você saiu do sistema.</div>
+
+    <section class="hero-section mb-5">
+        <div class="row align-items-center g-4 g-lg-5">
+            <div class="col-lg-6">
+                <span class="hero-kicker d-block mb-3" th:text="#{index.sabor.para.todos}">Sabor para todos</span>
+                <h1 class="hero-title font-serif mb-4" th:text="#{index.titulo.principal}">Boa comida. Boas escolhas.</h1>
+                <p class="hero-copy mb-4" th:text="#{index.subtitulo}">Descubra pratos preparados com cuidado e ingredientes selecionados.</p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a th:href="@{/cardapio}" class="btn btn-success btn-lg px-4" th:text="#{index.botao.cardapio}">Ver cardápio</a>
+                    <a th:href="@{/avaliacao}" class="btn btn-outline-custom btn-lg px-4" th:text="#{index.botao.avaliar}">Avaliar pedido</a>
+                </div>
+                <div class="d-flex flex-wrap gap-4 mt-4 small text-muted">
+                    <span><strong class="text-dark">01</strong> <span th:text="#{index.destaque.cuidado}">Ingredientes selecionados</span></span>
+                    <span><strong class="text-dark">02</strong> <span th:text="#{index.destaque.escolhas}">Escolhas transparentes</span></span>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-image-wrap">
+                    <img class="hero-image" th:src="@{/images/hero-ohmelete.png}" th:alt="#{index.imagem.alt}">
+                    <div class="hero-image-caption">
+                        <div class="small text-uppercase fw-bold mb-1" style="letter-spacing:.16em;color:#e5c98f" th:text="#{index.imagem.kicker}">Feito com cuidado</div>
+                        <div class="h4 font-serif mb-0" th:text="#{index.imagem.titulo}">Um convite à boa mesa</div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </section>
-    <div class="row g-4">
-        <div class="col-md-4">
-            <div class="card h-100"><div class="card-body">
-                <h5>Cardápio</h5>
-                <p class="text-muted">Pratos disponíveis, ingredientes e preços já com as promoções do dia.</p>
-            </div></div>
+
+    <section class="py-4 py-lg-5 mb-4">
+        <div class="row align-items-end mb-4 g-3">
+            <div class="col-lg-7">
+                <span class="section-kicker" th:text="#{index.sobre.kicker}">Nossa proposta</span>
+                <h2 class="section-title font-serif mb-0" th:text="#{index.inclusivo.titulo}">Seu prato, suas escolhas.</h2>
+            </div>
+            <div class="col-lg-5 text-lg-end">
+                <p class="text-muted mb-0" th:text="#{index.inclusivo.texto}">Informações claras para escolhas conscientes.</p>
+            </div>
         </div>
-        <div class="col-md-4">
-            <div class="card h-100"><div class="card-body">
-                <h5>Atendimento</h5>
-                <p class="text-muted">Garçons registram pedidos por mesa e a cozinha acompanha o preparo em tempo real.</p>
-                <a sec:authorize="!isAuthenticated()" th:href="@{/login}">Entrar como funcionário</a>
-            </div></div>
+        <div class="row g-3 g-lg-4">
+            <div class="col-md-4">
+                <article class="feature-card">
+                    <div class="feature-icon">🍝</div>
+                    <h3 class="h5 font-serif" th:text="#{index.feature.variedade.titulo}">Variedade gastronômica</h3>
+                    <p class="text-muted mb-0" th:text="#{index.feature.variedade.texto}">Pratos para diferentes gostos e momentos.</p>
+                </article>
+            </div>
+            <div class="col-md-4">
+                <article class="feature-card">
+                    <div class="feature-icon">🌿</div>
+                    <h3 class="h5 font-serif" th:text="#{index.feature.ingredientes.titulo}">Ingredientes transparentes</h3>
+                    <p class="text-muted mb-0" th:text="#{index.feature.ingredientes.texto}">Composição e restrições alimentares informadas com clareza.</p>
+                </article>
+            </div>
+            <div class="col-md-4">
+                <article class="feature-card">
+                    <div class="feature-icon">♡</div>
+                    <h3 class="h5 font-serif" th:text="#{index.feature.escolhas.titulo}">Escolhas do seu jeito</h3>
+                    <p class="text-muted mb-0" th:text="#{index.feature.escolhas.texto}">Use os filtros para encontrar opções alinhadas às suas preferências.</p>
+                </article>
+            </div>
         </div>
-        <div class="col-md-4">
-            <div class="card h-100"><div class="card-body">
-                <h5>Avaliação</h5>
-                <p class="text-muted">Depois da refeição, avalie seu pedido com uma nota de 1 a 10.</p>
-            </div></div>
+    </section>
+
+    <section class="py-4 py-lg-5" th:if="${!#lists.isEmpty(pratosDestaque)}">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <span class="section-kicker" th:text="#{index.destaques.kicker}">Da nossa cozinha</span>
+                <h2 class="section-title font-serif mb-0" th:text="#{index.destaques.titulo}">Alguns dos nossos pratos</h2>
+            </div>
+            <a th:href="@{/cardapio}" class="btn btn-outline-custom" th:text="#{index.destaques.ver_todos}">Ver cardápio completo</a>
         </div>
-    </div>
+        <div class="row g-3 g-lg-4">
+            <div class="col-md-6 col-lg-4" th:each="prato : ${pratosDestaque}">
+                <article class="card card-prato h-100">
+                    <img th:src="${#strings.isEmpty(prato.fotoUrl) ? '/images/prato-placeholder.svg' : prato.fotoUrl}" th:alt="${prato.nome}" loading="lazy">
+                    <div class="card-body p-4">
+                        <div class="small text-uppercase fw-bold mb-2" style="color:var(--oh-clay);letter-spacing:.12em" th:text="${prato.categoria}">Categoria</div>
+                        <h3 class="h5 font-serif" th:text="${prato.nome}">Prato</h3>
+                        <p class="small text-muted" th:text="${prato.descricao}">Descrição</p>
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <strong class="fs-6 text-muted" th:if="${prato.precoPendente or prato.preco == null}" th:text="#{cardapio.preco_a_definir}">Preço a definir</strong>
+                            <strong class="fs-5" style="color:var(--oh-green)" th:unless="${prato.precoPendente or prato.preco == null}" th:text="${'R$ ' + #numbers.formatDecimal(precosDestaque[prato.id], 1, 'POINT', 2, 'COMMA')}">R$ 00,00</strong>
+                            <span th:if="${prato.vegano}" class="badge rounded-pill text-bg-success" th:text="#{cardapio.filtros.vegano}">Vegano</span>
+                            <span th:if="${prato.vegetariano and not prato.vegano}" class="badge rounded-pill text-bg-light border text-dark" th:text="#{cardapio.filtros.vegetariano}">Vegetariano</span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="rounded-4 p-4 p-lg-5 mt-5" style="background:var(--oh-green);color:#fff">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-8">
+                <span class="small text-uppercase fw-bold" style="color:#e5c98f;letter-spacing:.16em" th:text="#{index.cta.kicker}">Descubra o cardápio</span>
+                <h2 class="font-serif mb-2" th:text="#{index.cta.titulo}">Sua próxima escolha começa aqui.</h2>
+                <p class="mb-0" style="color:rgba(255,255,255,.75)" th:text="#{index.cta.texto}">Explore os pratos e encontre o que combina com você.</p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <a th:href="@{/cardapio}" class="btn btn-warning fw-bold px-4" th:text="#{index.cta.botao}">Explorar agora</a>
+            </div>
+        </div>
+    </section>
 </main>
+<footer class="py-4 mt-4 border-top" style="border-color:var(--oh-line)!important">
+    <div class="container d-flex flex-wrap justify-content-between gap-2 small text-muted">
+        <span th:text="#{app.nome}">OHMELETE</span>
+        <span th:text="#{index.footer.slogan}">Sabor que acolhe e conecta.</span>
+    </div>
+</footer>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 </body>
 </html>

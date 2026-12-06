@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language + '-' + #locale.country}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{recuperacao.titulo})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="container" style="max-width: 420px">
+    <div class="card border-0 shadow-sm mt-5">
+        <div class="card-body p-4">
+            <h1 class="h4 fw-bold mb-3 text-center" style="color: #233D32" th:text="#{recuperacao.titulo}">Título</h1>
+            <p class="text-muted text-center mb-4" th:text="#{recuperacao.solicitar.intro}">Informe seu CPF para receber instruções de recuperação de senha.</p>
+
+            <p class="small text-muted" th:text="#{recuperacao.email.ajuda}">O link será enviado ao e-mail cadastrado.</p>
+            <form th:action="@{/recuperacao}" method="post">
+                <div class="mb-3">
+                    <label class="form-label" th:text="#{recuperacao.cpf}">CPF</label>
+                    <input class="form-control" id="cpf" name="cpf" th:placeholder="#{admin.funcionarios.somente_numeros}" required autofocus>
+                </div>
+                <button class="btn btn-success w-100" type="submit" th:text="#{recuperacao.botao}">Enviar</button>
+            </form>
+
+            <div class="text-center mt-3">
+                <a th:href="@{/login}" class="small text-decoration-none" th:text="#{recuperacao.voltar_login}">Voltar ao login</a>
+            </div>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

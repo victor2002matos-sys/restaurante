@@ -59,6 +59,17 @@ public class PedidoService {
         pedido.setDataHora(LocalDateTime.now());
         pedido.setStatus(StatusPedido.AGUARDANDO_PREPARO);
 
+        String nomeCliente = form.getNomeCliente();
+        if (nomeCliente != null) {
+            nomeCliente = nomeCliente.trim();
+            if (nomeCliente.length() > 120) {
+                throw new RegraNegocioException("pedidos.novo.erro.nome_cliente");
+            }
+            if (!nomeCliente.isEmpty()) {
+                pedido.setNomeCliente(nomeCliente);
+            }
+        }
+
         for (Map.Entry<Long, Integer> entrada : form.getQuantidades().entrySet()) {
             Integer quantidade = entrada.getValue();
             if (quantidade == null || quantidade == 0) {
@@ -71,6 +82,9 @@ public class PedidoService {
                     .orElseThrow(() -> new RegraNegocioException("Prato não encontrado."));
             if (!prato.isDisponivel()) {
                 throw new RegraNegocioException("O prato " + prato.getNome() + " não está disponível.");
+            }
+            if (prato.isPrecoPendente() || prato.getPreco() == null) {
+                throw new RegraNegocioException("O preço do prato " + prato.getNome() + " ainda não foi definido.");
             }
             BigDecimal preco = precoService.precoAtual(prato);
             pedido.adicionarItem(new ItemPedido(prato, quantidade, preco));
