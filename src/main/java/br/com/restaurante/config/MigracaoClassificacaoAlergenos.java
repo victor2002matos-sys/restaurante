@@ -50,6 +50,14 @@ public class MigracaoClassificacaoAlergenos implements ApplicationRunner {
             }
         }
 
+        // Bancos criados antes da V4 têm clientes sem senha. Eles recebem a mesma senha
+        // dos dados de exemplo (123456), para que o login de cliente funcione também nesses bancos.
+        int semSenha = jdbcTemplate.update("UPDATE cliente SET senha = ? WHERE senha IS NULL",
+                passwordEncoder.encode("123456"));
+        if (semSenha > 0) {
+            log.warn("{} cliente(s) de uma versão antiga estavam sem senha e receberam a senha padrão 123456.", semSenha);
+        }
+
         jdbcTemplate.execute("CREATE TABLE IF NOT EXISTS ohmelete_schema_migration (version VARCHAR(100) PRIMARY KEY, applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP)");
         Long aplicada = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM ohmelete_schema_migration WHERE version = ?", Long.class, VERSAO);

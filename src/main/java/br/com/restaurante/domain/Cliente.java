@@ -3,6 +3,7 @@ package br.com.restaurante.domain;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.validation.constraints.Size;
+import org.hibernate.annotations.ColumnDefault;
 
 /** Cliente do restaurante com suas preferências (RF002). */
 @Entity
@@ -17,18 +18,23 @@ public class Cliente extends Pessoa {
     @Column(name = "mesa_preferida")
     private Integer mesaPreferida;
 
-    @Column(nullable = false)
+    // Pode ficar nula no banco: clientes cadastrados por versões antigas não tinham senha.
+    // A MigracaoClassificacaoAlergenos preenche essas senhas no primeiro start.
     private String senha;
 
+    @ColumnDefault("false")
     @Column(name = "vegano", nullable = false)
     private boolean vegano = false;
 
+    @ColumnDefault("false")
     @Column(name = "vegetariano", nullable = false)
     private boolean vegetariano = false;
 
+    @ColumnDefault("false")
     @Column(name = "celiaco", nullable = false)
     private boolean celiaco = false;
 
+    @ColumnDefault("false")
     @Column(name = "intolerante_lactose", nullable = false)
     private boolean intoleranteLactose = false;
 

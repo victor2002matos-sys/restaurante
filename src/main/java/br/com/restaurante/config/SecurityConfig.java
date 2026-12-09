@@ -53,7 +53,7 @@ public class SecurityConfig {
                 return User.withUsername(f.getCpf()).password(f.getSenha()).roles(f.getFuncao().name()).build();
             }
             var clienteOpt = clienteRepository.findById(cpfLimpo);
-            if (clienteOpt.isPresent()) {
+            if (clienteOpt.isPresent() && clienteOpt.get().getSenha() != null) {
                 Cliente c = clienteOpt.get();
                 return User.withUsername(c.getCpf()).password(c.getSenha()).roles("CLIENTE").build();
             }
