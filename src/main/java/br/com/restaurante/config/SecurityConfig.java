@@ -1,8 +1,6 @@
 package br.com.restaurante.config;
 
-import br.com.restaurante.domain.Cliente;
 import br.com.restaurante.domain.Funcionario;
-import br.com.restaurante.repository.ClienteRepository;
 import br.com.restaurante.repository.FuncionarioRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,14 +20,13 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/cardapio", "/login", "/css/**", "/js/**", "/images/**",
-                        "/webjars/**", "/error", "/error/**", "/clientes/cadastro", "/clientes/cadastro/**",
-                        "/recuperacao", "/recuperacao/**", "/avaliacao", "/avaliacao/**", "/favicon.ico").permitAll()
+                        "/webjars/**", "/error", "/error/**",
+                        "/recuperacao", "/recuperacao/**", "/favicon.ico").permitAll()
+                // Avaliação abre no aparelho do garçom ao finalizar o pedido
+                .requestMatchers("/avaliacao/**").hasAnyRole("GARCOM", "GERENTE")
                 .requestMatchers("/admin/**").hasRole("GERENTE")
                 .requestMatchers("/cozinha/**").hasAnyRole("COZINHEIRO", "GERENTE")
                 .requestMatchers("/pedidos/**").hasAnyRole("GARCOM", "GERENTE")
-                .requestMatchers("/clientes/perfil", "/clientes/perfil/**").hasRole("CLIENTE")
-                .requestMatchers("/clientes", "/clientes/", "/clientes/novo", "/clientes/*/editar", "/clientes/*/excluir")
-                    .hasAnyRole("GARCOM", "GERENTE")
                 .requestMatchers("/painel/gerente/**").hasRole("GERENTE")
                 .requestMatchers("/painel/garcom/**").hasAnyRole("GARCOM", "GERENTE")
                 .requestMatchers("/painel").authenticated()
@@ -43,19 +40,14 @@ public class SecurityConfig {
     }
 
     @Bean
-    public UserDetailsService userDetailsService(FuncionarioRepository funcionarioRepository,
-                                                  ClienteRepository clienteRepository) {
+    public UserDetailsService userDetailsService(FuncionarioRepository funcionarioRepository) {
+        // Só funcionários entram no sistema (CPF e senha). O cliente avalia sem conta ao finalizar o pedido.
         return cpf -> {
-            String cpfLimpo = cpf.replaceAll("\\D", "");
+            String cpfLimpo = cpf == null ? "" : cpf.replaceAll("\\D", "");
             var funcionarioOpt = funcionarioRepository.findById(cpfLimpo);
             if (funcionarioOpt.isPresent()) {
                 Funcionario f = funcionarioOpt.get();
                 return User.withUsername(f.getCpf()).password(f.getSenha()).roles(f.getFuncao().name()).build();
-            }
-            var clienteOpt = clienteRepository.findById(cpfLimpo);
-            if (clienteOpt.isPresent()) {
-                Cliente c = clienteOpt.get();
-                return User.withUsername(c.getCpf()).password(c.getSenha()).roles("CLIENTE").build();
             }
             throw new UsernameNotFoundException("CPF não cadastrado");
         };

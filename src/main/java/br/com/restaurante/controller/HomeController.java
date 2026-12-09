@@ -18,18 +18,13 @@ public class HomeController {
     private final PedidoRepository pedidoRepository;
     private final MesaRepository mesaRepository;
     private final PratoRepository pratoRepository;
-    private final ClienteRepository clienteRepository;
-    private final AvaliacaoRepository avaliacaoRepository;
     private final PrecoService precoService;
 
     public HomeController(PedidoRepository pedidoRepository, MesaRepository mesaRepository,
-                          PratoRepository pratoRepository, ClienteRepository clienteRepository,
-                          AvaliacaoRepository avaliacaoRepository, PrecoService precoService) {
+                          PratoRepository pratoRepository, PrecoService precoService) {
         this.pedidoRepository = pedidoRepository;
         this.mesaRepository = mesaRepository;
         this.pratoRepository = pratoRepository;
-        this.clienteRepository = clienteRepository;
-        this.avaliacaoRepository = avaliacaoRepository;
         this.precoService = precoService;
     }
 
@@ -50,26 +45,22 @@ public class HomeController {
         if (auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_GERENTE"))) return "redirect:/painel/gerente";
         if (auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_GARCOM"))) return "redirect:/painel/garcom";
         if (auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_COZINHEIRO"))) return "redirect:/cozinha";
-        if (auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_CLIENTE"))) return "redirect:/clientes/perfil";
         return "redirect:/";
     }
 
     @GetMapping("/painel/gerente")
     public String painelGerente(Model model) {
-        var abertos = EnumSet.of(StatusPedido.AGUARDANDO_PREPARO, StatusPedido.EM_PREPARO,
-                StatusPedido.PRONTO, StatusPedido.ENTREGUE);
-        var pedidosAbertos = pedidoRepository.findByStatusInOrderByDataHoraAsc(abertos);
-        model.addAttribute("pedidosAbertos", pedidosAbertos);
-        model.addAttribute("totalMesas", mesaRepository.count());
-        model.addAttribute("mesasOcupadas", pedidosAbertos.stream().map(p -> p.getMesa().getNumero()).distinct().count());
-        model.addAttribute("totalPratos", pratoRepository.count());
-        model.addAttribute("totalClientes", clienteRepository.count());
-        model.addAttribute("mediaAvaliacoes", avaliacaoRepository.mediaNotas());
+        preencherPainel(model);
         return "painel";
     }
 
     @GetMapping("/painel/garcom")
     public String painelGarcom(Model model) {
+        preencherPainel(model);
+        return "painel";
+    }
+
+    private void preencherPainel(Model model) {
         var abertos = EnumSet.of(StatusPedido.AGUARDANDO_PREPARO, StatusPedido.EM_PREPARO,
                 StatusPedido.PRONTO, StatusPedido.ENTREGUE);
         var pedidosAbertos = pedidoRepository.findByStatusInOrderByDataHoraAsc(abertos);
@@ -77,8 +68,5 @@ public class HomeController {
         model.addAttribute("totalMesas", mesaRepository.count());
         model.addAttribute("mesasOcupadas", pedidosAbertos.stream().map(p -> p.getMesa().getNumero()).distinct().count());
         model.addAttribute("totalPratos", pratoRepository.count());
-        model.addAttribute("totalClientes", clienteRepository.count());
-        model.addAttribute("mediaAvaliacoes", avaliacaoRepository.mediaNotas());
-        return "painel";
     }
 }

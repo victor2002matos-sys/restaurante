@@ -1,67 +1,67 @@
 package br.com.restaurante.controller;
 
 import br.com.restaurante.domain.Pedido;
-import br.com.restaurante.service.AvaliacaoService;
+import br.com.restaurante.service.AvaliacaoClienteService;
 import br.com.restaurante.service.RegraNegocioException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/** Avaliação do atendimento pelo cliente, sem login (UC-3). */
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Avaliação ao finalizar o pedido: o garçom finaliza e a tela abre no aparelho para o cliente
+ * dar nota ao atendimento e aos pratos que pediu. Não precisa de conta do cliente.
+ */
 @Controller
-@RequestMapping("/avaliacao")
+@RequestMapping("/avaliacao/pedido/{id}")
 public class AvaliacaoController {
 
-    private final AvaliacaoService avaliacaoService;
+    private final AvaliacaoClienteService avaliacaoService;
 
-    public AvaliacaoController(AvaliacaoService avaliacaoService) {
+    public AvaliacaoController(AvaliacaoClienteService avaliacaoService) {
         this.avaliacaoService = avaliacaoService;
     }
 
-    /** Passo 2: pede o número do pedido. */
     @GetMapping
-    public String identificar(@RequestParam(required = false) Long pedido, Model model) {
-        model.addAttribute("pedidoId", pedido);
-        return "avaliacao/identificar";
-    }
-
-    /** Passo 4: valida o pedido e libera nota e comentário. */
-    @PostMapping("/validar")
-    public String validar(@RequestParam(required = false) Long pedidoId, Model model) {
+    public String formulario(@PathVariable Long id, Model model, RedirectAttributes redirect) {
         try {
-            Pedido pedido = avaliacaoService.validarPedido(pedidoId);
+            Pedido pedido = avaliacaoService.pedidoParaAvaliar(id);
             model.addAttribute("pedido", pedido);
-            return "avaliacao/formulario";
+            model.addAttribute("pratos", AvaliacaoClienteService.pratosDoPedido(pedido));
+            return "avaliacao/pedido";
         } catch (RegraNegocioException e) {
-            model.addAttribute("erro", e.getMessage());
-            model.addAttribute("pedidoId", pedidoId);
-            return "avaliacao/identificar";
+            redirect.addFlashAttribute("erro", e.getMessage());
+            return "redirect:/pedidos/" + id;
         }
     }
 
-    /** Passos 6 a 8: confere a nota, salva e agradece. */
     @PostMapping
-    public String enviar(@RequestParam Long pedidoId,
-                         @RequestParam(required = false) Integer nota,
-                         @RequestParam(required = false) String comentario, Model model) {
+    public String enviar(@PathVariable Long id,
+                         @RequestParam(required = false) String nome,
+                         @RequestParam(required = false) Integer notaAtendimento,
+                         @RequestParam(required = false) String comentario,
+                         @RequestParam Map<String, String> parametros,
+                         RedirectAttributes redirect) {
+        // Notas dos pratos chegam como notaPrato_<id>=<nota>
+        Map<Long, Integer> notasPratos = new HashMap<>();
+        parametros.forEach((chave, valor) -> {
+            if (chave.startsWith("notaPrato_") && valor != null && !valor.isBlank()) {
+                try {
+                    notasPratos.put(Long.valueOf(chave.substring("notaPrato_".length())), Integer.valueOf(valor));
+                } catch (NumberFormatException ignorado) {
+                    // valor inválido é ignorado; a nota do prato é opcional
+                }
+            }
+        });
         try {
-            avaliacaoService.avaliar(pedidoId, nota, comentario);
+            avaliacaoService.avaliarPedido(id, nome, notaAtendimento, comentario, notasPratos);
             return "avaliacao/obrigado";
         } catch (RegraNegocioException e) {
-            model.addAttribute("erro", e.getMessage());
-            model.addAttribute("nota", nota);
-            model.addAttribute("comentario", comentario);
-            try {
-                model.addAttribute("pedido", avaliacaoService.validarPedido(pedidoId));
-                return "avaliacao/formulario";
-            } catch (RegraNegocioException outro) {
-                model.addAttribute("erro", outro.getMessage());
-                model.addAttribute("pedidoId", pedidoId);
-                return "avaliacao/identificar";
-            }
+            redirect.addFlashAttribute("erro", e.getMessage());
+            return "redirect:/avaliacao/pedido/" + id;
         }
     }
 }

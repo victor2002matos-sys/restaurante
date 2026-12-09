@@ -11,15 +11,13 @@
     </header>
 
     <div class="row g-3 mb-4">
-        <div class="col-6 col-xl-3"><article class="feature-card"><div class="feature-icon">🍽️</div><div class="small text-muted" th:text="#{painel.mesas_ocupadas}">Mesas ocupadas</div><div class="fs-2 fw-bold" style="color:var(--oh-green)"><span th:text="${mesasOcupadas}">0</span> / <span th:text="${totalMesas}">0</span></div><div class="small text-muted" th:text="#{painel.total_mesas}">Total de mesas</div></article></div>
-        <div class="col-6 col-xl-3"><article class="feature-card"><div class="feature-icon">📋</div><div class="small text-muted" th:text="#{painel.pedidos_andamento}">Pedidos em andamento</div><div class="fs-2 fw-bold" style="color:var(--oh-gold)" th:text="${#lists.size(pedidosAbertos)}">0</div><div class="small text-muted" th:text="#{painel.pedidos_ativos}">Pedidos ativos</div></article></div>
-        <div class="col-6 col-xl-3"><article class="feature-card"><div class="feature-icon">🥗</div><div class="small text-muted" th:text="#{painel.pratos_disponiveis}">Pratos disponíveis</div><div class="fs-2 fw-bold" style="color:var(--oh-clay)" th:text="${totalPratos}">0</div><div class="small text-muted" th:text="#{painel.total_pratos}">Total de pratos</div></article></div>
-        <div class="col-6 col-xl-3"><article class="feature-card"><div class="feature-icon">⭐</div><div class="small text-muted" th:text="#{painel.media_avaliacoes}">Média das avaliações</div><div class="fs-2 fw-bold" style="color:var(--oh-green)" th:text="${mediaAvaliacoes != null ? #numbers.formatDecimal(mediaAvaliacoes, 1, 1, 'COMMA') : '-'}">-</div><div class="small text-muted" th:text="#{painel.avaliacao_media}">Avaliação média</div></article></div>
+        <div class="col-12 col-md-4"><article class="feature-card"><div class="feature-icon">🍽️</div><div class="small text-muted" th:text="#{painel.mesas_ocupadas}">Mesas ocupadas</div><div class="fs-2 fw-bold" style="color:var(--oh-green)"><span th:text="${mesasOcupadas}">0</span> / <span th:text="${totalMesas}">0</span></div><div class="small text-muted" th:text="#{painel.total_mesas}">Total de mesas</div></article></div>
+        <div class="col-12 col-md-4"><article class="feature-card"><div class="feature-icon">📋</div><div class="small text-muted" th:text="#{painel.pedidos_andamento}">Pedidos em andamento</div><div class="fs-2 fw-bold" style="color:var(--oh-gold)" th:text="${#lists.size(pedidosAbertos)}">0</div><div class="small text-muted" th:text="#{painel.pedidos_ativos}">Pedidos ativos</div></article></div>
+        <div class="col-12 col-md-4"><article class="feature-card"><div class="feature-icon">🥗</div><div class="small text-muted" th:text="#{painel.pratos_disponiveis}">Pratos disponíveis</div><div class="fs-2 fw-bold" style="color:var(--oh-clay)" th:text="${totalPratos}">0</div><div class="small text-muted" th:text="#{painel.total_pratos}">Total de pratos</div></article></div>
     </div>
 
     <div class="d-flex flex-wrap gap-2 mb-4">
         <a sec:authorize="hasAnyRole('GARCOM','GERENTE')" th:href="@{/pedidos/novo}" class="btn btn-success" th:text="#{pedidos.novo.botao}">Novo pedido</a>
-        <a sec:authorize="hasAnyRole('GARCOM','GERENTE')" th:href="@{/clientes/novo}" class="btn btn-outline-custom" th:text="#{clientes.lista.novo}">Novo cliente</a>
         <a sec:authorize="hasAnyRole('COZINHEIRO','GERENTE')" th:href="@{/cozinha}" class="btn btn-outline-custom" th:text="#{nav.cozinha}">Cozinha</a>
         <a sec:authorize="hasRole('GERENTE')" th:href="@{/admin/pratos}" class="btn btn-outline-custom" th:text="#{nav.administracao}">Administração</a>
     </div>
@@ -31,7 +29,7 @@
             <table class="table table-hover align-middle mb-0">
                 <thead><tr><th th:text="#{pedidos.detalhe.titulo}">Pedido</th><th th:text="#{pedidos.detalhe.mesa}">Mesa</th><th th:text="#{pedidos.detalhe.cliente}">Cliente</th><th th:text="#{pedidos.detalhe.data}">Data</th><th th:text="#{pedidos.detalhe.status}">Status</th><th class="text-end" th:text="#{pedidos.detalhe.total}">Total</th><th></th></tr></thead>
                 <tbody><tr th:each="p : ${pedidosAbertos}">
-                    <td class="fw-semibold" th:text="${'#' + p.id}"></td><td th:text="${p.mesa.numero}"></td><td th:text="${p.cliente?.nome ?: '—'}"></td>
+                    <td class="fw-semibold" th:text="${'#' + p.id}"></td><td th:text="${p.mesa.numero}"></td><td th:text="${#strings.isEmpty(p.nomeCliente) ? '—' : p.nomeCliente}"></td>
                     <td th:text="${#temporals.format(p.dataHora, 'dd/MM HH:mm')}"></td><td><span th:replace="~{fragments/layout :: status(${p.status})}"></span></td>
                     <td class="text-end fw-semibold" th:text="${'R$ ' + #numbers.formatDecimal(p.total, 1, 'POINT', 2, 'COMMA')}"></td>
                     <td class="text-end"><a th:href="@{/pedidos/{id}(id=${p.id})}" class="btn btn-sm btn-outline-primary" th:text="#{pedidos.detalhes}">Detalhes</a></td>

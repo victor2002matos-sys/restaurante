@@ -4,6 +4,8 @@ import br.com.restaurante.domain.Categorias;
 import br.com.restaurante.domain.Mesa;
 import br.com.restaurante.domain.Pedido;
 import br.com.restaurante.domain.Prato;
+import br.com.restaurante.domain.StatusPedido;
+import br.com.restaurante.repository.AvaliacaoClienteRepository;
 import br.com.restaurante.repository.MesaRepository;
 import br.com.restaurante.repository.PedidoRepository;
 import br.com.restaurante.repository.PratoRepository;
@@ -31,15 +33,17 @@ public class PedidoController {
     private final MesaRepository mesaRepository;
     private final PratoRepository pratoRepository;
     private final PrecoService precoService;
+    private final AvaliacaoClienteRepository avaliacaoClienteRepository;
 
     public PedidoController(PedidoService pedidoService, PedidoRepository pedidoRepository,
                             MesaRepository mesaRepository, PratoRepository pratoRepository,
-                            PrecoService precoService) {
+                            PrecoService precoService, AvaliacaoClienteRepository avaliacaoClienteRepository) {
         this.pedidoService = pedidoService;
         this.pedidoRepository = pedidoRepository;
         this.mesaRepository = mesaRepository;
         this.pratoRepository = pratoRepository;
         this.precoService = precoService;
+        this.avaliacaoClienteRepository = avaliacaoClienteRepository;
     }
 
     @GetMapping
@@ -74,6 +78,7 @@ public class PedidoController {
     @GetMapping("/{id}")
     public String detalhe(@PathVariable Long id, Model model) {
         model.addAttribute("pedido", pedidoService.buscar(id));
+        model.addAttribute("avaliado", avaliacaoClienteRepository.existsByPedidoId(id));
         return "pedidos/detalhe";
     }
 
@@ -81,6 +86,10 @@ public class PedidoController {
     public String avancar(@PathVariable Long id, @RequestParam(defaultValue = "") String voltar, RedirectAttributes redirect) {
         try {
             Pedido pedido = pedidoService.avancarStatus(id);
+            if (pedido.getStatus() == StatusPedido.FINALIZADO) {
+                // Ao finalizar, abre a avaliação para o cliente (atendimento e pratos do pedido)
+                return "redirect:/avaliacao/pedido/" + id;
+            }
             redirect.addFlashAttribute("sucesso", "Pedido #" + id + " agora está " + pedido.getStatus().getDescricao().toLowerCase() + ".");
         } catch (RegraNegocioException e) {
             redirect.addFlashAttribute("erro", e.getMessage());
