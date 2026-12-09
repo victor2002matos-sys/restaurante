@@ -3,24 +3,59 @@
 <head th:replace="~{fragments/layout :: head(#{admin.avaliacoes.titulo})}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: nav}"></nav>
-<main class="container">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="h3 mb-2 font-serif fw-bold" style="color: #233D32;" th:text="#{admin.avaliacoes.titulo}">Avaliações dos clientes</h1>
-        <div th:if="${media}" class="fs-5">Média: <strong th:text="${#numbers.formatDecimal(media, 1, 1, 'COMMA')}"></strong>/10</div>
+<main class="container py-4" style="max-width:1100px">
+    <h1 class="h3 mb-4 font-serif" style="color:var(--oh-green)" th:text="#{admin.avaliacoes.titulo}">Avaliações dos clientes</h1>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <article class="feature-card h-100">
+                <div class="small text-muted" th:text="#{admin.avaliacoes.media_atendimento}">Média do atendimento</div>
+                <div class="fs-2 fw-bold" style="color:var(--oh-green)"
+                     th:text="${mediaAtendimento != null ? #numbers.formatDecimal(mediaAtendimento, 1, 1, 'COMMA') + '/10' : '-'}">-</div>
+                <div class="small text-muted"><span th:text="${totalAtendimento}">0</span> <span th:text="#{admin.avaliacoes.avaliacoes}">avaliações</span></div>
+            </article>
+        </div>
+        <div class="col-md-8">
+            <div class="card h-100">
+                <div class="card-header fw-semibold" th:text="#{admin.avaliacoes.media_pratos}">Média por prato</div>
+                <div th:if="${#lists.isEmpty(mediasPorPrato)}" class="card-body text-muted small" th:text="#{admin.avaliacoes.vazio}">Nenhuma avaliação ainda.</div>
+                <ul th:unless="${#lists.isEmpty(mediasPorPrato)}" class="list-group list-group-flush">
+                    <li th:each="m : ${mediasPorPrato}" class="list-group-item d-flex justify-content-between align-items-center">
+                        <span th:text="${m[0]}">Prato</span>
+                        <span><strong th:text="${#numbers.formatDecimal(m[1], 1, 1, 'COMMA')} + '/10'"></strong>
+                            <span class="small text-muted" th:text="'(' + ${m[2]} + ')'"></span></span>
+                    </li>
+                </ul>
+            </div>
+        </div>
     </div>
-    <div th:if="${#lists.isEmpty(avaliacoes)}" class="text-muted" th:text="#{cozinha.sem_pedidos}">Nenhuma avaliação recebida ainda.</div>
-    <table th:unless="${#lists.isEmpty(avaliacoes)}" class="table bg-white align-middle">
-        <thead><tr><th th:text="#{admin.avaliacoes.data}">Data</th><th th:text="#{admin.avaliacoes.pedido}">Pedido</th><th th:text="#{admin.avaliacoes.cliente}">Cliente</th><th th:text="#{admin.avaliacoes.nota}">Nota</th><th th:text="#{admin.avaliacoes.comentario}">Comentário</th></tr></thead>
-        <tbody>
-        <tr th:each="a : ${avaliacoes}">
-            <td th:text="${#temporals.format(a.dataHora, 'dd/MM/yyyy HH:mm')}"></td>
-            <td><a th:href="@{/pedidos/{id}(id=${a.pedido.id})}" th:text="'#' + ${a.pedido.id}"></a></td>
-            <td th:text="${a.pedido.cliente?.nome ?: '—'}"></td>
-            <td><span class="badge border text-dark fs-6" th:text="${a.nota}"></span></td>
-            <td th:text="${a.comentario}"></td>
-        </tr>
-        </tbody>
-    </table>
+
+    <div class="card overflow-hidden">
+        <div class="card-header fw-semibold" th:text="#{admin.avaliacoes.todas}">Todas as avaliações</div>
+        <div th:if="${#lists.isEmpty(avaliacoes)}" class="card-body text-muted small" th:text="#{admin.avaliacoes.vazio}">Nenhuma avaliação ainda.</div>
+        <div th:unless="${#lists.isEmpty(avaliacoes)}" class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr>
+                    <th th:text="#{admin.avaliacoes.pedido}">Pedido</th>
+                    <th th:text="#{admin.avaliacoes.cliente}">Cliente</th>
+                    <th th:text="#{conta.minhas.sobre}">Sobre</th>
+                    <th th:text="#{admin.avaliacoes.nota}">Nota</th>
+                    <th th:text="#{admin.avaliacoes.comentario}">Comentário</th>
+                    <th th:text="#{admin.avaliacoes.data}">Data</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="a : ${avaliacoes}">
+                    <td class="text-nowrap"><a th:if="${a.pedido}" th:href="@{/pedidos/{id}(id=${a.pedido.id})}" th:text="'#' + ${a.pedido.id}"></a><span th:unless="${a.pedido}">—</span></td>
+                    <td class="fw-semibold" th:text="${a.nomeCliente ?: #messages.msg('admin.avaliacoes.sem_nome')}"></td>
+                    <td th:text="${a.atendimento ? #messages.msg('conta.atendimento') : a.prato.nome}"></td>
+                    <td><span class="badge rounded-pill text-bg-success" th:text="${a.nota} + '/10'"></span></td>
+                    <td class="small" th:text="${a.comentario ?: '—'}"></td>
+                    <td class="small text-muted text-nowrap" th:text="${#temporals.format(a.dataHora, 'dd/MM/yyyy HH:mm')}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
 </main>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 </body>

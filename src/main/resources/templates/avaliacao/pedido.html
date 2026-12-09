@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language + '-' + #locale.country}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{avaliacao.titulo})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="container py-4 py-lg-5" style="max-width: 720px">
+    <header class="mb-3 text-center">
+        <span class="section-kicker" th:text="#{avaliacao.publica.kicker}">Sua opinião</span>
+        <h1 class="h2 font-serif mb-1" style="color:var(--oh-green)" th:text="#{avaliacao.publica.titulo}">Avalie o OHMELETE</h1>
+        <p class="text-muted mb-0">
+            <span th:text="#{avaliacao.pedido}">Pedido</span> #<span th:text="${pedido.id}"></span> ·
+            <span th:text="#{avaliacao.mesa}">Mesa</span> <span th:text="${pedido.mesa.numero}"></span>
+        </p>
+    </header>
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <form th:action="@{/avaliacao/pedido/{id}(id=${pedido.id})}" method="post" class="card card-body p-4">
+        <h2 class="h5 font-serif" style="color:var(--oh-green)" th:text="#{conta.atendimento.titulo}">Avaliar o atendimento</h2>
+        <div class="nota-escolha d-flex flex-wrap gap-1 mb-4">
+            <th:block th:each="n : ${#numbers.sequence(1, 10)}">
+                <input type="radio" name="notaAtendimento" th:id="'notaAtend' + ${n}" th:value="${n}" required>
+                <label th:for="'notaAtend' + ${n}" th:text="${n}"></label>
+            </th:block>
+        </div>
+
+        <h2 class="h5 font-serif" style="color:var(--oh-green)" th:text="#{avaliacao.pedido.pratos}">Avalie os pratos que você pediu</h2>
+        <p class="small text-muted" th:text="#{avaliacao.pedido.pratos.ajuda}">Opcional: dê nota só para os pratos que quiser.</p>
+        <div class="mb-4">
+            <div th:each="p : ${pratos}" class="d-flex flex-wrap justify-content-between align-items-center gap-2 py-2 border-bottom">
+                <label class="fw-semibold" th:for="'notaPrato_' + ${p.id}" th:text="${p.nome}">Prato</label>
+                <select class="form-select form-select-sm" style="width:auto" th:id="'notaPrato_' + ${p.id}" th:name="'notaPrato_' + ${p.id}">
+                    <option value="" th:text="#{avaliacao.pedido.sem_nota}">Sem nota</option>
+                    <option th:each="n : ${#numbers.sequence(10, 1, -1)}" th:value="${n}" th:text="${n}"></option>
+                </select>
+            </div>
+        </div>
+
+        <label class="form-label" for="comentario" th:text="#{avaliacao.comentario}">Comentário (opcional)</label>
+        <textarea class="form-control mb-3" id="comentario" name="comentario" rows="3" maxlength="500"
+                  th:placeholder="#{avaliacao.comentario.placeholder}"></textarea>
+
+        <label class="form-label" for="nome" th:text="#{avaliacao.publica.nome}">Seu nome (opcional)</label>
+        <input class="form-control mb-4" id="nome" name="nome" maxlength="60" th:value="${pedido.nomeCliente}" autocomplete="off">
+
+        <button class="btn btn-success btn-lg w-100" th:text="#{avaliacao.enviar}">Enviar avaliação</button>
+        <a th:href="@{/pedidos/{id}(id=${pedido.id})}" class="btn btn-link w-100 mt-2 text-muted" th:text="#{avaliacao.pedido.pular}">Pular avaliação</a>
+    </form>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

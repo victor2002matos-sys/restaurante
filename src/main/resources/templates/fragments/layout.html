@@ -26,10 +26,8 @@
         <div class="collapse navbar-collapse" id="menuPrincipal">
             <ul class="navbar-nav me-auto ms-lg-4 align-items-lg-center">
                 <li class="nav-item"><a class="nav-link" th:href="@{/cardapio}" th:text="#{nav.cardapio}">Cardápio</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/avaliacao}" th:text="#{nav.avaliar}">Avaliar</a></li>
                 <li class="nav-item" sec:authorize="isAuthenticated()"><a class="nav-link" th:href="@{/painel}" th:text="#{nav.painel}">Painel</a></li>
                 <li class="nav-item" sec:authorize="hasAnyRole('GARCOM','GERENTE')"><a class="nav-link" th:href="@{/pedidos}" th:text="#{nav.pedidos}">Pedidos</a></li>
-                <li class="nav-item" sec:authorize="hasAnyRole('GARCOM','GERENTE')"><a class="nav-link" th:href="@{/clientes}" th:text="#{nav.clientes}">Clientes</a></li>
                 <li class="nav-item" sec:authorize="hasAnyRole('COZINHEIRO','GERENTE')"><a class="nav-link" th:href="@{/cozinha}" th:text="#{nav.cozinha}">Cozinha</a></li>
                 <li class="nav-item dropdown" sec:authorize="hasRole('GERENTE')">
                     <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" th:text="#{nav.administracao}">Administração</a>

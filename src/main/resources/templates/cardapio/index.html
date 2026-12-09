@@ -30,9 +30,32 @@
                         <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="vegetariano" value="true" th:checked="${filtroVegetariano}" id="filtroVegetariano"><label class="form-check-label small" for="filtroVegetariano" th:text="#{cardapio.filtros.vegetariano}">Vegetariano</label></div>
                         <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="semGluten" value="true" th:checked="${filtroSemGluten}" id="filtroSemGluten"><label class="form-check-label small" for="filtroSemGluten" th:text="#{cardapio.filtros.sem_gluten}">Sem glúten</label></div>
                         <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="semLactose" value="true" th:checked="${filtroSemLactose}" id="filtroSemLactose"><label class="form-check-label small" for="filtroSemLactose" th:text="#{cardapio.filtros.sem_lactose}">Receita sem lactose</label></div>
+
+                        <hr class="border-secondary-subtle">
+                        <div class="menu-sidebar-section-title mb-2" th:text="#{cardapio.filtros.alergenicos}">Restrições e alergênicos</div>
+                        <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="semLeite" value="true" th:checked="${filtroSemLeite}" id="filtroSemLeite"><label class="form-check-label small" for="filtroSemLeite" th:text="#{cardapio.filtros.sem_leite}">Sem leite e derivados</label></div>
+                        <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="semOvos" value="true" th:checked="${filtroSemOvos}" id="filtroSemOvos"><label class="form-check-label small" for="filtroSemOvos" th:text="#{cardapio.filtros.sem_ovos}">Sem ovos</label></div>
+                        <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="semSoja" value="true" th:checked="${filtroSemSoja}" id="filtroSemSoja"><label class="form-check-label small" for="filtroSemSoja" th:text="#{cardapio.filtros.sem_soja}">Sem soja</label></div>
+                        <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="semAmendoim" value="true" th:checked="${filtroSemAmendoim}" id="filtroSemAmendoim"><label class="form-check-label small" for="filtroSemAmendoim" th:text="#{cardapio.filtros.sem_amendoim}">Sem amendoim</label></div>
+                        <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="semCastanhas" value="true" th:checked="${filtroSemCastanhas}" id="filtroSemCastanhas"><label class="form-check-label small" for="filtroSemCastanhas" th:text="#{cardapio.filtros.sem_castanhas}">Sem castanhas</label></div>
+                        <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="semPeixes" value="true" th:checked="${filtroSemPeixes}" id="filtroSemPeixes"><label class="form-check-label small" for="filtroSemPeixes" th:text="#{cardapio.filtros.sem_peixes}">Sem peixes</label></div>
+                        <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="semCrustaceos" value="true" th:checked="${filtroSemCrustaceos}" id="filtroSemCrustaceos"><label class="form-check-label small" for="filtroSemCrustaceos" th:text="#{cardapio.filtros.sem_crustaceos}">Sem crustáceos</label></div>
+                        <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="semMoluscos" value="true" th:checked="${filtroSemMoluscos}" id="filtroSemMoluscos"><label class="form-check-label small" for="filtroSemMoluscos" th:text="#{cardapio.filtros.sem_moluscos}">Sem moluscos</label></div>
+
+                        <hr class="border-secondary-subtle">
+                        <div class="menu-sidebar-section-title mb-1" th:text="#{cardapio.filtros.excluir_ingredientes}">Excluir ingredientes</div>
+                        <p class="small text-muted mb-2" th:text="#{cardapio.filtros.excluir_ajuda}">Oculte pratos que contenham algum dos itens marcados.</p>
+                        <input type="search" class="form-control form-control-sm mb-2" id="buscaIngrediente" th:placeholder="#{cardapio.filtros.buscar_ingrediente}" placeholder="Procurar ingrediente..." autocomplete="off">
+                        <div class="border rounded p-2 mb-3" style="max-height:240px;overflow-y:auto">
+                            <div class="form-check mb-1 ingrediente-opcao" th:each="ing : ${ingredientesDisponiveis}">
+                                <input class="form-check-input" type="checkbox" name="excluirIngredientes" th:value="${ing.id}" th:id="${'ing' + ing.id}"
+                                       th:checked="${filtroExcluirIngredientes != null and filtroExcluirIngredientes.contains(ing.id)}">
+                                <label class="form-check-label small" th:for="${'ing' + ing.id}" th:text="${ing.nome}">Ingrediente</label>
+                            </div>
+                        </div>
+
                         <p class="small text-muted mb-3" th:text="#{cardapio.filtros.ajuda_gluten_lactose}">Os filtros conferem a composição cadastrada; o risco de contaminação cruzada é informado separadamente.</p>
                         <button type="submit" class="btn btn-success w-100" th:text="#{cardapio.filtros.aplicar}">Aplicar filtros</button>
-                        <p class="small text-muted mt-3 mb-0" th:if="${preferenciasAutomaticasAtivas}" th:text="#{cardapio.preferencias.ativas}">Suas preferências salvas foram aplicadas nesta visita. Ao aplicar filtros manualmente, você pode desmarcá-las temporariamente.</p>
                     </form>
                 </div>
             </aside>
@@ -97,5 +120,14 @@
     </div>
 </main>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    // Procura rápida na lista de ingredientes para excluir
+    document.getElementById('buscaIngrediente')?.addEventListener('input', e => {
+        const termo = e.target.value.trim().toLowerCase();
+        document.querySelectorAll('.ingrediente-opcao').forEach(op => {
+            op.style.display = op.textContent.toLowerCase().includes(termo) ? '' : 'none';
+        });
+    });
+</script>
 </body>
 </html>

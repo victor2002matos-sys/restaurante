@@ -140,7 +140,7 @@ public class Prato {
     public boolean isReceitaSemGluten() { return receitaSem(Ingrediente::getContemGluten); }
     public boolean isReceitaSemLactose() { return receitaSem(Ingrediente::getContemLactose); }
 
-    private boolean receitaSem(Function<Ingrediente, Boolean> campo) {
+    public boolean receitaSem(Function<Ingrediente, Boolean> campo) {
         return isComposicaoCompleta() && !ingredientes.isEmpty()
                 && ingredientes.stream().allMatch(i -> Boolean.FALSE.equals(campo.apply(i)));
     }

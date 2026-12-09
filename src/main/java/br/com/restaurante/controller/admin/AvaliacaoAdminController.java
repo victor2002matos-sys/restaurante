@@ -1,26 +1,28 @@
 package br.com.restaurante.controller.admin;
 
-import br.com.restaurante.repository.AvaliacaoRepository;
+import br.com.restaurante.repository.AvaliacaoClienteRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
-/** Relatório das avaliações recebidas (RF013). */
+/** Gerente consulta as avaliações de pratos e atendimento feitas pelos clientes. */
 @Controller
 @RequestMapping("/admin/avaliacoes")
 public class AvaliacaoAdminController {
 
-    private final AvaliacaoRepository avaliacaoRepository;
+    private final AvaliacaoClienteRepository avaliacaoRepository;
 
-    public AvaliacaoAdminController(AvaliacaoRepository avaliacaoRepository) {
+    public AvaliacaoAdminController(AvaliacaoClienteRepository avaliacaoRepository) {
         this.avaliacaoRepository = avaliacaoRepository;
     }
 
     @GetMapping
     public String listar(Model model) {
         model.addAttribute("avaliacoes", avaliacaoRepository.findAllByOrderByDataHoraDesc());
-        model.addAttribute("media", avaliacaoRepository.mediaNotas());
+        model.addAttribute("mediaAtendimento", avaliacaoRepository.mediaAtendimento());
+        model.addAttribute("totalAtendimento", avaliacaoRepository.totalAtendimento());
+        model.addAttribute("mediasPorPrato", avaliacaoRepository.mediasPorPrato());
         return "admin/avaliacoes";
     }
 }
